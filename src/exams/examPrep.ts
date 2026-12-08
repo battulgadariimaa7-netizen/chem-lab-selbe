@@ -530,7 +530,7 @@ export const paperPreps: PaperPrepSpec[] = [
       hcl2('fa1', 'FA 1', 40, '2.00'),
       { id: 'fa2', label: 'FA 2', amount: 40, unit: 'cm3', identity: conc('2.20', 'sodium hydroxide', 'натрийн гидроксид'), how: dissolve([[['88.0 g', 'NaOH']]], 'Care: dissolving gives out heat and the concentrated solution is very corrosive.', 'Анхаар: уусахад дулаан ялгарна, өтгөн уусмал маш идэмхий.'), hazards: ['C'] },
     ],
-    apparatus: [['polyCup', 1], ['beaker250', 1], ['cyl25', 2], ['thermometer', 1], ['stopclock', 1], ['washBottle', 1], ['pen', 1]],
+    apparatus: [['polyCup', 1], ['beaker250', 1], ['cyl25', 2], ['thermometer', 1], ['washBottle', 1], ['pen', 1]],
     extras: ['paperTowels'],
     notes: [note('A practice task written for this site, not a Cambridge paper, so it has no Confidential Instructions. Keep FA 1 and FA 2 in the laboratory beforehand, so both are at room temperature.', 'Энэ бол энэ сайтад зориулж зохиосон дасгал даалгавар, Cambridge-ийн шалгалт биш тул Confidential Instructions байхгүй. FA 1, FA 2-ыг урьдчилан лабораторид байлгаж, хоёуланг нь өрөөний температуртай болгоно.')],
   },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@Practice: enthalpy of neutralisation|||Дасгал: саармагжих урвалын энтальпи@@</title>
-<meta name="description" content="@@Practice task in the style of Cambridge AS Chemistry 9701 Paper 3: the enthalpy change of neutralisation, with a simulation, checking and a whiteboard.|||Cambridge AS Chemistry 9701 Paper 3-ын хэлбэрийн дасгал даалгавар: саармагжих урвалын энтальпийн өөрчлөлт — симуляци, шалгалт, самбартай.@@">
+<meta name="description" content="@@Practice task in the style of Cambridge AS Chemistry 9701 Paper 3: the enthalpy change of neutralisation, without a graph: a simulation, a step-by-step calculation, checking and a whiteboard.|||Cambridge AS Chemistry 9701 Paper 3-ын хэлбэрийн дасгал даалгавар: саармагжих урвалын энтальпийн өөрчлөлт — графикгүй: симуляци, алхам алхмаар тооцоо, шалгалт, самбартай.@@">
 <style>
 @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("__INTER_FONT_URL__") format("woff2")}
 :root{
@@ -183,7 +183,7 @@ textarea.cell{min-height:56px;font-size:.88rem}
     <button role="tab" data-tab="score">@@Results|||Дүн@@</button>
   </nav>
     <div class="brand"><b>@@Practice task · 9701 Paper 3 style|||Дасгал даалгавар · 9701 Paper 3 загвар@@</b><span>AS Chemistry — Advanced Practical Skills</span></div>
-    <span class="scorechip" id="scoreChip">0 / 15</span>
+    <span class="scorechip" id="scoreChip">0 / 13</span>
   </div>
 </header>
 <main>
@@ -191,29 +191,28 @@ textarea.cell{min-height:56px;font-size:.88rem}
 <section class="tab active" id="tab-ov">
   <div class="card">
     <h2>@@Practice task: enthalpy change of neutralisation|||Дасгал даалгавар: саармагжих урвалын энтальпи@@</h2>
-    <p>@@This task is written in the same form as the enthalpy questions of past 9701/35 papers (May/June 2024 question 2, May/June 2023 question 2, October/November 2022 question 2). You mix hydrochloric acid with aqueous sodium hydroxide in a polystyrene cup and read the temperature every half minute. Then you draw a temperature–time graph, extrapolate it, calculate the enthalpy change of neutralisation and its percentage error, and evaluate the method. 15 marks, about 40 minutes.|||Энэ даалгаврыг өмнөх онуудын 9701/35 шалгалтын энтальпийн асуултуудын (2024 оны 5/6-р сарын 2-р асуулт, 2023 оны 5/6-р сарын 2-р асуулт, 2022 оны 10/11-р сарын 2-р асуулт) хэлбэрээр зохиосон. Хөөсөнцөр аяганд давсны хүчлийг натрийн гидроксидын уусмалтай холиод, хагас минут тутам температурыг уншина. Дараа нь температур–хугацааны график зурж экстраполяц хийгээд, саармагжих урвалын энтальпийн өөрчлөлт ба түүний хувийн алдааг тооцож, аргачлалыг үнэлнэ. Нийт 15 оноо, ойролцоогоор 40 минут.@@</p>
+    <p>@@This task is written in the same form as the enthalpy questions of past 9701/35 papers. You mix 25.0 cm³ of hydrochloric acid with 25.0 cm³ of aqueous sodium hydroxide in a polystyrene cup. You record the temperature before mixing and the highest temperature after mixing. There is <b>no graph</b>: you calculate, step by step, the energy taken in by the water of the mixture (q = m c ΔT), the moles of water formed and ΔH. Then you find the percentage error and evaluate the method. 13 marks, about 30 minutes.|||Энэ даалгаврыг өмнөх онуудын 9701/35 шалгалтын энтальпийн асуултуудын хэлбэрээр зохиосон. Хөөсөнцөр аяганд 25.0 cm³ давсны хүчлийг 25.0 cm³ натрийн гидроксидын уусмалтай холино. Холихын өмнөх температур ба холисны дараах хамгийн их температурыг бүртгэнэ. <b>График зурахгүй</b>: холимгийн усанд шингэсэн энерги (q = m c ΔT), үүссэн усны моль, ΔH-ийг алхам алхмаар тооцно. Дараа нь хувийн алдааг олж, аргачлалыг үнэлнэ. Нийт 13 оноо, ойролцоогоор 30 минут.@@</p>
     <div class="qcards" id="qcards"></div>
     <h3>@@Structure|||Бүтэц@@</h3>
     <div class="tablewrap"><table class="rt">
       <tr><th>@@Part|||Хэсэг@@</th><th>@@Content|||Агуулга@@</th><th>@@Marks|||Оноо@@</th></tr>
-      <tr><td>1(a)</td><td style="text-align:left">@@Results table: 16 temperature readings|||Үр дүнгийн хүснэгт: температурын 16 заалт@@</td><td>4</td></tr>
-      <tr><td>1(b)</td><td style="text-align:left">@@Temperature–time <b>graph</b>: two straight lines extrapolated to the time of mixing|||Температур–хугацааны <b>график</b>: холих мөч хүртэл экстраполяц хийсэн хоёр шулуун@@</td><td>4</td></tr>
-      <tr><td>1(c)</td><td style="text-align:left">@@ΔT, the energy given out, the moles of water formed and ΔH|||ΔT, ялгарсан энерги, үүссэн усны моль ба ΔH@@</td><td>4</td></tr>
-      <tr><td>1(d)</td><td style="text-align:left">@@Percentage error in ΔT|||ΔT-ийн хувийн алдаа@@</td><td>1</td></tr>
-      <tr><td>1(e)</td><td style="text-align:left">@@Evaluation: why the alkali is in excess; heat loss and an improvement|||Үнэлгээ: шүлт яагаад илүүдэлтэй вэ; дулааны алдагдал ба сайжруулалт@@</td><td>2</td></tr>
+      <tr><td>1(a)</td><td style="text-align:left">@@Results: the initial temperature, the highest temperature and the temperature rise ΔT|||Үр дүн: эхний температур, хамгийн их температур, температурын өсөлт ΔT@@</td><td>4</td></tr>
+      <tr><td>1(b)</td><td style="text-align:left">@@Calculation in five steps: mass of water → energy taken in by the water → moles of HCl → moles of water formed → ΔH|||Таван алхамтай тооцоо: усны масс → усанд шингэсэн энерги → HCl-ийн моль → үүссэн усны моль → ΔH@@</td><td>5</td></tr>
+      <tr><td>1(c)</td><td style="text-align:left">@@Percentage error in ΔT, and how to reduce it|||ΔT-ийн хувийн алдаа ба түүнийг багасгах арга@@</td><td>2</td></tr>
+      <tr><td>1(d)</td><td style="text-align:left">@@Evaluation: why the alkali is in excess; heat loss and an improvement|||Үнэлгээ: шүлт яагаад илүүдэлтэй вэ; дулааны алдагдал ба сайжруулалт@@</td><td>2</td></tr>
     </table></div>
   </div>
   <div class="card">
     <h3>@@How to use it|||Хэрхэн ашиглах вэ@@</h3>
     <ol class="steps">
-      <li>@@Open the question tab and do the experiment in the simulation. You read the thermometer and record every reading yourself.|||Асуултын табыг нээж, симуляцид туршилтаа хийнэ. Термометрийг та өөрөө уншиж, заалт бүрийг бүртгэнэ.@@</li>
+      <li>@@Open the question tab and do the experiment in the simulation. You read the thermometer and record the readings yourself.|||Асуултын табыг нээж, симуляцид туршилтаа хийнэ. Термометрийг та өөрөө уншиж, заалтаа бүртгэнэ.@@</li>
       <li>@@Write the table headings <b>in English</b> with their units, as you would on the exam paper.|||Хүснэгтийн гарчгийг шалгалтын хуудсан дээр бичдэгтэйгээ адил <b>англиар</b>, нэгжтэй нь бичнэ.@@</li>
-      <li>@@You draw your own graph in 1(b): axes, scales, points, and two straight lines extended to t = 2.5 min.|||1(b)-д графикаа өөрөө зурна: тэнхлэг, масштаб, цэг, t = 2.5 мин хүртэл сунгасан хоёр шулуун.@@</li>
+      <li>@@Do the calculation in the order of the steps in 1(b). Each answer is used in the next step.|||1(b)-ийн тооцоог алхмуудын дарааллаар хийнэ. Алхам бүрийн хариу дараагийн алхамд орно.@@</li>
       <li>@@The <b>Check</b> button shows and explains each mark separately.|||<b>Шалгах</b> товч оноо бүрийг тусад нь харуулж тайлбарлана.@@</li>
       <li>@@<b>Whiteboard</b> (bottom right corner): a whiteboard for writing out your working by hand.|||<b>Самбар</b> (баруун доод булан) — тооцоогоо гараар бичих цагаан самбар.@@</li>
     </ol>
-    <div class="note exam">@@<b class="t">Suggested timing</b>About 10 minutes for the readings, 15 minutes for the graph, 10 minutes for the calculations and 5 minutes for the evaluation.|||<b class="t">Цаг хуваарилалтын зөвлөмж</b>Хэмжилтэд ≈10 мин, графикт ≈15 мин, тооцоонд ≈10 мин, үнэлгээнд ≈5 мин.@@</div>
-    <div class="note">@@<b class="t">About the material</b>This is not a Cambridge question. It was written for this site in the style of the 9701 Paper 3 enthalpy questions, and it is marked by the rules their mark schemes use: readings to 0.5 °C, scales of 1, 2 or 5, two lines extrapolated to the time of mixing, 2–4 significant figures and the sign of ΔH. The values in the simulation are modelled.|||<b class="t">Материалын тухай</b>Энэ бол Cambridge-ийн асуулт биш. 9701 Paper 3-ын энтальпийн асуултуудын хэлбэрээр энэ сайтад зориулж зохиосон бөгөөд тэдгээрийн mark scheme-ийн дүрмээр шалгана: 0.5 °C хүртэл уншилт, 1, 2, 5-ын масштаб, холих мөч хүртэл экстраполяц хийсэн хоёр шулуун, 2–4 s.f., ΔH-ийн тэмдэг. Симуляцийн утгууд загварчлал юм.@@</div>
+    <div class="note exam">@@<b class="t">Suggested timing</b>About 8 minutes for the readings, 12 minutes for the calculation, 4 minutes for the percentage error and 6 minutes for the evaluation.|||<b class="t">Цаг хуваарилалтын зөвлөмж</b>Хэмжилтэд ≈8 мин, тооцоонд ≈12 мин, хувийн алдаанд ≈4 мин, үнэлгээнд ≈6 мин.@@</div>
+    <div class="note">@@<b class="t">About the material</b>This is not a Cambridge question. It was written for this site in the style of the 9701 Paper 3 enthalpy questions, and it is marked by the rules their mark schemes use: readings to 0.5 °C, 2–4 significant figures, error carried forward and the sign of ΔH. The values in the simulation are modelled.|||<b class="t">Материалын тухай</b>Энэ бол Cambridge-ийн асуулт биш. 9701 Paper 3-ын энтальпийн асуултуудын хэлбэрээр энэ сайтад зориулж зохиосон бөгөөд тэдгээрийн mark scheme-ийн дүрмээр шалгана: 0.5 °C хүртэл уншилт, 2–4 s.f., өмнөх алдааг дараагийн алхамд тооцохгүй байх (ECF), ΔH-ийн тэмдэг. Симуляцийн утгууд загварчлал юм.@@</div>
   </div>
 </section>
 
@@ -221,36 +220,36 @@ textarea.cell{min-height:56px;font-size:.88rem}
 <section class="tab" id="tab-q1">
   <div class="partnav" id="partnav-q1"></div>
   <div class="card">
-    <div class="qhead"><h2>@@1. Enthalpy change of neutralisation|||1. Саармагжих урвалын энтальпийн өөрчлөлт@@</h2><span class="marks">[15]</span></div>
+    <div class="qhead"><h2>@@1. Enthalpy change of neutralisation|||1. Саармагжих урвалын энтальпийн өөрчлөлт@@</h2><span class="marks">[13]</span></div>
     <p>@@You will find the enthalpy change of neutralisation, ΔH<sub>neut</sub>, of hydrochloric acid by aqueous sodium hydroxide.|||Давсны хүчлийг натрийн гидроксидын уусмалаар саармагжуулах урвалын энтальпийн өөрчлөлт ΔH<sub>neut</sub>-ийг тодорхойлно.@@</p>
     <div class="eq">@@HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)    ΔH < 0 (exothermic)|||HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)    ΔH < 0 (экзотерм)@@</div>
     <ul>
       <li>@@<b>FA 1</b>: 2.00 mol dm⁻³ hydrochloric acid, HCl|||<b>FA 1</b> — 2.00 mol dm⁻³ давсны хүчил, HCl@@</li>
       <li>@@<b>FA 2</b>: 2.20 mol dm⁻³ aqueous sodium hydroxide, NaOH|||<b>FA 2</b> — 2.20 mol dm⁻³ натрийн гидроксидын уусмал, NaOH@@</li>
     </ul>
+    <p class="small muted">@@FA 1 and FA 2 have been kept in the laboratory, so both are at the same (room) temperature.|||FA 1 ба FA 2-ыг лабораторид хадгалсан тул хоёулаа ижил (өрөөний) температуртай.@@</p>
     <div class="note warn small">@@<b class="t">Safety</b>FA 2 is corrosive and FA 1 is an irritant. Wear eye protection.|||<b class="t">Аюулгүй ажиллагаа</b>FA 2 идэмхий, FA 1 цочроох шинжтэй. Нүдний хамгаалалт зүүнэ.@@</div>
-    <details class="teach"><summary>@@Method (summary)|||Аргачлал (товч)@@</summary><div><ol>
+    <details class="teach" open><summary>@@Method|||Аргачлал@@</summary><div><ol>
       <li>@@Stand the polystyrene cup in a 250 cm³ beaker.|||Хөөсөнцөр аягыг 250 cm³ стаканд тавина.@@</li>
       <li>@@Use a 25 cm³ measuring cylinder to put 25.0 cm³ of FA 1 into the cup.|||25 cm³ хэмжээст цилиндрээр 25.0 cm³ FA 1-ийг аяганд хийнэ.@@</li>
       <li>@@Use the second measuring cylinder to measure 25.0 cm³ of FA 2. Leave it beside the cup.|||Хоёр дахь цилиндрээр 25.0 cm³ FA 2-ыг хэмжээд, аяганы хажууд тавина.@@</li>
-      <li>@@Put the thermometer in the cup, start the stopwatch and record the temperature of FA 1 at t = 0. Keep the stopwatch running throughout.|||Термометрийг аяганд дүрж, секундомерийг эхлүүлээд t = 0 үеийн FA 1-ийн температурыг бүртгэнэ. Секундомерийг туршилтын турш ажиллуулна.@@</li>
-      <li>@@Stir, and record the temperature every half minute up to t = 2.0 minutes.|||Хутгаж, t = 2.0 минут хүртэл хагас минут тутам температурыг бүртгэнэ.@@</li>
-      <li>@@At t = 2.5 minutes add all the FA 2 to the cup and stir. Do not take a reading at 2.5 minutes.|||t = 2.5 минутад FA 2-ыг бүгдийг нь аяганд хийж хутгана. 2.5 минутад хэмжилт хийхгүй.@@</li>
-      <li>@@From t = 3.0 minutes record the temperature every half minute up to t = 8.0 minutes, stirring all the time.|||t = 3.0 минутаас 8.0 минут хүртэл байнга хутгаж, хагас минут тутам температурыг бүртгэнэ.@@</li></ol></div></details>
+      <li>@@Put the thermometer in the FA 1 and stir. Record the temperature of FA 1. This is the <b>initial temperature</b>.|||Термометрийг FA 1-д дүрж хутгана. FA 1-ийн температурыг бүртгэнэ. Энэ бол <b>эхний температур</b>.@@</li>
+      <li>@@Add all the FA 2 to the cup and stir. Watch the thermometer and record the <b>highest temperature</b> reached.|||FA 2-ыг бүгдийг нь аяганд хийж хутгана. Термометрийг ажиглаж, хүрсэн <b>хамгийн их температурыг</b> бүртгэнэ.@@</li>
+      <li>@@Calculate the temperature rise, ΔT = highest temperature − initial temperature.|||Температурын өсөлтийг тооцно: ΔT = хамгийн их температур − эхний температур.@@</li></ol></div></details>
   </div>
 
   <div class="card">
     <h3>@@1(a) Simulation|||1(a) Симуляци@@</h3>
     <div class="grid-sim">
       <div><svg id="en_svg" class="app-svg" viewBox="0 0 360 380" aria-label="@@Cup, thermometer and measuring cylinder|||Аяга, термометр, хэмжээст цилиндр@@"></svg>
-        <div class="readouts"><div class="readout">@@<b>Time</b><span id="en_time" class="mono" style="font-size:1.4rem">—</span>|||<b>Хугацаа</b><span id="en_time" class="mono" style="font-size:1.4rem">—</span>@@</div></div></div>
+        <div class="readouts"><div class="readout">@@<b>Time after adding FA 2</b><span id="en_time" class="mono" style="font-size:1.4rem">—</span>|||<b>FA 2 нэмснээс хойших хугацаа</b><span id="en_time" class="mono" style="font-size:1.4rem">—</span>@@</div></div></div>
       <div>
         <ol class="steps" id="en_steps">
           <li><button class="btn primary" data-en="acid">@@Put 25.0 cm³ of FA 1 into the cup|||Аяганд 25.0 cm³ FA 1 хийх@@</button></li>
           <li><button class="btn" data-en="alk">@@Measure 25.0 cm³ of FA 2 in the second cylinder|||Хоёр дахь цилиндрт 25.0 cm³ FA 2 хэмжих@@</button></li>
-          <li><button class="btn" data-en="start">@@Put in the thermometer and start the stopwatch (t = 0)|||Термометр дүрж, секундомер эхлүүлэх (t = 0)@@</button></li>
-          <li><button class="btn" data-en="wait">@@Wait 0.5 min|||0.5 мин хүлээх@@</button> @@<span class="small muted">→ read the temperature and write it down</span>|||<span class="small muted">→ температурыг уншиж бич</span>@@</li>
+          <li><button class="btn" data-en="therm">@@Put the thermometer in the FA 1 and stir|||Термометрийг FA 1-д дүрж хутгах@@</button> @@<span class="small muted">→ record the initial temperature</span>|||<span class="small muted">→ эхний температурыг бүртгэ</span>@@</li>
           <li><button class="btn" data-en="tip">@@Add all the FA 2 to the cup and stir|||FA 2-ыг бүгдийг нь аяганд хийж хутгах@@</button></li>
+          <li><button class="btn" data-en="wait">@@Stir for 10 s more|||Дахин 10 с хутгах@@</button> @@<span class="small muted">→ watch for the highest temperature</span>|||<span class="small muted">→ хамгийн их температурыг ажигла</span>@@</li>
         </ol>
         <div class="grid2" style="gap:10px;align-items:start">
           <div><svg id="en_lens" class="lens" viewBox="0 0 170 300"></svg><p class="small muted" style="max-width:180px">@@Magnified thermometer (1 °C divisions): read it to 0.5 °C.|||Томруулсан термометр (1 °C хуваарь) — 0.5 °C хүртэл уншина.@@</p></div>
@@ -263,73 +262,70 @@ textarea.cell{min-height:56px;font-size:.88rem}
 
   <div class="card">
     <div class="qhead"><h3>@@1(a) Results|||1(a) Үр дүн@@</h3><span class="marks">[4]</span></div>
-    <p class="small">@@Record all 16 readings (t = 0, 0.5, 1.0, 1.5, 2.0, 3.0, 3.5 … 8.0 min) in the table. Write the column headings with their units.|||16 заалтыг бүгдийг (t = 0, 0.5, 1.0, 1.5, 2.0, 3.0, 3.5 … 8.0 мин) хүснэгтэд бүртгэнэ. Баганын гарчгийг нэгжтэй нь бич.@@</p>
-    <div class="tablewrap"><table class="rt" style="max-width:520px" id="en_tt"><thead><tr><th><input class="head" id="en_h0" placeholder="time / min"></th><th><input class="head" id="en_h1" placeholder="temperature / °C"></th></tr></thead><tbody></tbody></table></div>
+    <p class="small">@@Record your two temperatures and the temperature rise. In the second column write each heading <b>in English</b> with its unit.|||Хоёр температур ба температурын өсөлтөө бүртгэнэ. Хоёр дахь баганад гарчиг бүрийг <b>англиар</b>, нэгжтэй нь бичнэ.@@</p>
+    <div class="tablewrap"><table class="rt" style="max-width:640px" id="en_tt">
+      <thead><tr><th>@@What it is|||Юу вэ@@</th><th>@@Heading and unit|||Гарчиг, нэгж@@</th><th>@@Value|||Утга@@</th></tr></thead>
+      <tbody>
+        <tr><td style="text-align:left">@@FA 1 before adding FA 2|||FA 2 нэмэхийн өмнөх FA 1@@</td><td><input class="head" id="en_h0" placeholder="… / …"></td><td><input id="en_v0"></td></tr>
+        <tr><td style="text-align:left">@@the mixture, highest reading|||холимог, хамгийн их заалт@@</td><td><input class="head" id="en_h1" placeholder="… / …"></td><td><input id="en_v1"></td></tr>
+        <tr><td style="text-align:left">@@the temperature rise|||температурын өсөлт@@</td><td><input class="head" id="en_h2" placeholder="… / …"></td><td><input id="en_v2"></td></tr>
+      </tbody></table></div>
     <div class="btnrow"><button class="btn primary" id="q1checkA">@@Check 1(a)|||1(a)-г шалгах@@</button></div>
     <div id="q1fbA" class="fb"></div>
     <details class="teach"><summary>@@Teacher’s notes: marking points for 1(a)|||Багшийн тайлбар: 1(a)-ийн онооны цэгүүд@@</summary><div>
-      <p>@@<b>I</b>: 16 temperature readings with their matching times (no reading at 2.5 min), correct units (<span class="mono">time / min</span>, <span class="mono">temperature / °C</span>).|||<b>I</b> — 16 температурын заалт тохирох хугацаатайгаа (2.5 мин-д заалтгүй), нэгж зөв (<span class="mono">time / min</span>, <span class="mono">temperature / °C</span>).@@</p>
-      <p>@@<b>II</b>: All temperatures to .0 or .5, with at least one .0 and one .5.|||<b>II</b> — Бүх температур .0 эсвэл .5-аар; дор хаяж нэг нь .0, нэг нь .5.@@</p>
-      <p>@@<b>III, IV (accuracy)</b>: ΔT = T(highest) − T(at t = 0) is compared with the supervisor’s: difference ≤ 1.5 °C → III, ≤ 1.0 °C → IV.|||<b>III, IV (нарийвчлал)</b> — ΔT = T(хамгийн их) − T(t = 0)-ийг хянагчийнхтай харьцуулна: зөрүү ≤ 1.5 °C → III, ≤ 1.0 °C → IV.@@</p>
-      <div class="note exam">@@<b class="t">Examiner’s tips</b>Leave t = 2.5 min out of the table: no reading is taken while FA 2 is added. Record the thermometer readings themselves, not the rises in temperature.|||<b class="t">Шалгагчийн зөвлөмж</b>t = 2.5 мин-ийг хүснэгтэд оруулахгүй — FA 2 нэмэх үед хэмжилт хийхгүй. Температурын өсөлтийг биш, термометрийн заалтыг шууд бич.@@</div>
+      <p>@@<b>I</b>: All three values recorded, each heading naming the quantity with its unit (for example <span class="mono">initial temperature / °C</span>, <span class="mono">highest temperature / °C</span>, <span class="mono">temperature rise / °C</span>).|||<b>I</b> — Гурван утга бүгд бүртгэгдсэн, гарчиг бүр хэмжигдэхүүнээ нэгжтэй нь нэрлэсэн (жишээ нь <span class="mono">initial temperature / °C</span>, <span class="mono">highest temperature / °C</span>, <span class="mono">temperature rise / °C</span>).@@</p>
+      <p>@@<b>II</b>: Both thermometer readings to .0 or .5 <i>and</i> ΔT correctly subtracted (highest − initial).|||<b>II</b> — Термометрийн хоёр заалт .0 эсвэл .5-аар <i>ба</i> ΔT-г зөв хассан (хамгийн их − эхний).@@</p>
+      <p>@@<b>III, IV (accuracy)</b>: ΔT is compared with the supervisor’s: difference ≤ 1.5 °C → III, ≤ 1.0 °C → IV.|||<b>III, IV (нарийвчлал)</b> — ΔT-г хянагчийнхтай харьцуулна: зөрүү ≤ 1.5 °C → III, ≤ 1.0 °C → IV.@@</p>
+      <div class="note exam">@@<b class="t">Examiner’s tips</b>Record the thermometer readings themselves, then the rise. Keep stirring after adding FA 2 and keep reading until the temperature starts to fall: the highest value is the one just before it falls.|||<b class="t">Шалгагчийн зөвлөмж</b>Эхлээд термометрийн заалтуудыг шууд бичээд, дараа нь өсөлтийг бич. FA 2 нэмсний дараа хутгасаар, температур буурч эхлэх хүртэл уншсаар байна: хамгийн их утга нь буурахын өмнөх заалт.@@</div>
     </div></details>
   </div>
 
   <div class="card">
-    <div class="qhead"><h3>@@1(b) Graph|||1(b) График@@</h3><span class="marks">[4]</span></div>
-    <p class="small">@@y: temperature, x: time. The y axis must include a value <b>2 °C above</b> the highest temperature. Mark any anomalous point. Draw <b>two straight lines</b>: one through the temperatures before FA 2 is added, and one through the cooling after the highest temperature. Extend both to <b>t = 2.5 min</b>.|||y — температур, x — хугацаа. y тэнхлэг хамгийн их температураас <b>2 °C дээш</b> утгыг багтаах ёстой. Гажуудсан цэг байвал тэмдэглэ. <b>Хоёр шулуун</b> зур: нэг нь FA 2 нэмэхийн өмнөх температурыг, нөгөө нь хамгийн их температурын дараах хөрөлтийг дагана. Хоёуланг нь <b>t = 2.5 мин</b> хүртэл сунгана.@@</p>
-    <div id="en_graph"></div>
-    <div class="btnrow"><button class="btn primary" id="q1checkB">@@Check 1(b)|||1(b)-г шалгах@@</button> <button class="wb-link" data-wb="Q1">@@Open the whiteboard|||Самбар нээх@@</button></div>
+    <div class="qhead"><h3>@@1(b) Calculation|||1(b) Тооцоо@@</h3><span class="marks">[5]</span></div>
+    <p class="small">@@In this calculation treat the mixture as <b>water</b>: density 1.00 g cm⁻³, specific heat capacity c = 4.18 J g⁻¹ K⁻¹. Use your ΔT from 1(a). Give each answer to 3 significant figures.|||Энэ тооцоонд холимгийг <b>ус</b> гэж үзнэ: нягт 1.00 g cm⁻³, хувийн дулаан багтаамж c = 4.18 J g⁻¹ K⁻¹. 1(a)-д олсон ΔT-ээ ашигла. Хариу бүрийг 3 s.f.-ээр өг.@@</p>
+    <div class="calc"><b>(i)</b><div class="row">@@mass of water in the cup, m =|||аяган дахь усны масс, m =@@ <input id="c1i"> g <span class="small muted">@@(25.0 cm³ + 25.0 cm³)|||(25.0 cm³ + 25.0 cm³)@@</span></div></div>
+    <div class="calc"><b>(ii)</b><div class="row">@@energy taken in by the water, q = m × c × ΔT =|||усанд шингэсэн энерги, q = m × c × ΔT =@@ <input id="c1ii"> J</div></div>
+    <div class="calc"><b>(iii)</b><div class="row">@@moles of HCl in 25.0 cm³ of FA 1, n(HCl) =|||25.0 cm³ FA 1 дэх HCl-ийн моль, n(HCl) =@@ <input id="c1iii"> mol</div></div>
+    <div class="calc"><b>(iv)</b><div class="row">@@moles of water formed, n(H₂O) =|||үүссэн усны моль, n(H₂O) =@@ <input id="c1iv"> mol</div></div>
+    <div class="calc"><b>(v)</b><div class="row">ΔH<sub>neut</sub> = <select id="c1vs"><option value="">@@sign|||тэмдэг@@</option><option>+</option><option>−</option></select> <input id="c1v"> kJ mol⁻¹ <span class="small muted">@@(the energy for 1 mol of water)|||(1 моль ус үүсэх үеийн энерги)@@</span></div></div>
+    <div class="btnrow"><button class="btn primary" id="q1checkB">@@Check 1(b)|||1(b)-г шалгах@@</button> <button class="wb-link" data-wb="Q1">@@Work it out on the whiteboard|||Самбар дээр бодох@@</button></div>
     <div id="q1fbB" class="fb"></div>
-    <details class="teach"><summary>@@Teacher’s notes: 1(b)|||Багшийн тайлбар: 1(b)@@</summary><div>
-      <p>@@<b>I</b>: Temperature on the y axis, time on the x axis; clear labels with units.|||<b>I</b> — Температур y тэнхлэгт, хугацаа x тэнхлэгт; тодорхой нэр, нэгжтэй.@@</p>
-      <p>@@<b>II</b>: Scales of 1, 2 or 5 (or multiples) per 20 squares <i>and</i> the points (including the highest + 2 °C) using <b>more than half</b> of each axis.|||<b>II</b> — Масштаб 20 нүдэнд 1, 2, 5-ын үржвэр <i>ба</i> цэгүүд (хамгийн их + 2 °C-ийг оруулаад) тэнхлэг бүрийн <b>хагасаас илүүг</b> эзэлнэ.@@</p>
-      <p>@@<b>III</b>: All points plotted to within half a square <i>and</i> at least 9 temperatures.|||<b>III</b> — Бүх цэг хагас нүдний нарийвчлалтай тавигдсан <i>ба</i> дор хаяж 9 температур.@@</p>
-      <p>@@<b>IV</b>: Two straight lines, both extended to t = 2.5 min, <i>and</i> the value of line 2 at t = 2.5 min not lower than the highest temperature measured.|||<b>IV</b> — Хоёр шулуун, хоёулаа t = 2.5 мин хүртэл сунгагдсан <i>ба</i> 2-р шулууны t = 2.5 мин дахь утга хэмжсэн хамгийн их температураас багагүй.@@</p>
-      <div class="note">@@<b class="t">Why extrapolate?</b>Mixing and the thermometer both take a little time, and all the while the cup loses heat to its surroundings. So the highest temperature measured is <i>below</i> the true value. Extending the cooling line back to t = 2.5 min, the moment of mixing, corrects for this heat loss.|||<b class="t">Яагаад экстраполяц хийдэг вэ?</b>Холих болон термометр заалтаа өгөхөд бага зэрэг хугацаа ордог бөгөөд энэ хооронд аяга орчиндоо дулаан алдана. Тиймээс хэмжсэн хамгийн их температур жинхэнэ утгаас <i>доогуур</i> байна. Хөрөлтийн шугамыг холих мөч болох t = 2.5 мин хүртэл буцааж сунгавал энэ дулааны алдагдлыг засварлана.@@</div>
+    <details class="teach"><summary>@@Teacher’s notes (example: ΔT = 12.5 °C)|||Багшийн тайлбар (жишээ: ΔT = 12.5 °C)@@</summary><div>
+      <p>@@<b>(i)</b> 25.0 + 25.0 = 50.0 cm³ of solution, and 1.00 g cm⁻³ gives <b>m = 50.0 g</b>: the whole mixture is heated, not just the acid.|||<b>(i)</b> 25.0 + 25.0 = 50.0 cm³ уусмал, нягт 1.00 g cm⁻³ тул <b>m = 50.0 g</b>: зөвхөн хүчил биш, бүх холимог халдаг.@@</p>
+      <p>@@<b>(ii)</b> q = 50.0 × 4.18 × 12.5 = <b>2610 J</b>|||<b>(ii)</b> q = 50.0 × 4.18 × 12.5 = <b>2610 J</b>@@</p>
+      <p>@@<b>(iii)</b> n(HCl) = 25.0 / 1000 × 2.00 = <b>0.0500 mol</b>|||<b>(iii)</b> n(HCl) = 25.0 / 1000 × 2.00 = <b>0.0500 mol</b>@@</p>
+      <p>@@<b>(iv)</b> NaOH (25.0 / 1000 × 2.20 = 0.0550 mol) is in excess, so all the HCl reacts: n(H₂O) = n(HCl) = <b>0.0500 mol</b>.|||<b>(iv)</b> NaOH (25.0 / 1000 × 2.20 = 0.0550 mol) илүүдэлтэй тул бүх HCl урвалд орно: n(H₂O) = n(HCl) = <b>0.0500 mol</b>.@@</p>
+      <p>@@<b>(v)</b> ΔH = −2610 / 0.0500 / 1000 = <b>−52.2 kJ mol⁻¹</b>: the temperature rose, so the reaction gives out heat, <b>exothermic, sign −</b>.|||<b>(v)</b> ΔH = −2610 / 0.0500 / 1000 = <b>−52.2 kJ mol⁻¹</b> — температур өссөн тул урвал дулаан ялгаруулна, <b>экзотерм, тэмдэг −</b>.@@</p>
+      <div class="note exam">@@<b class="t">Examiner’s tips</b>Use the mass of the whole mixture (50.0 g), not 25.0 g. The moles of water are set by the reagent that is not in excess (HCl). The temperature rose → heat given out → ΔH negative; a missing or wrong sign loses the mark. Divide by 1000 to turn J into kJ. A wrong answer in one step is not marked wrong again in the next steps (error carried forward).|||<b class="t">Шалгагчийн зөвлөмж</b>25.0 g биш, холимгийн нийт масс 50.0 g-ийг ашигла. Усны мольийг илүүдэлгүй бодис (HCl) тодорхойлно. Температур өссөн → дулаан ялгарсан → ΔH сөрөг; тэмдэггүй эсвэл буруу тэмдэгтэй бол оноо алдана. J-ийг kJ болгохдоо 1000-д хуваана. Нэг алхамд алдсан хариуг дараагийн алхмуудад дахин алдаа гэж тооцохгүй (ECF).@@</div>
     </div></details>
   </div>
 
   <div class="card">
-    <div class="qhead"><h3>@@1(c) Calculation|||1(c) Тооцоо@@</h3><span class="marks">[4]</span></div>
-    <p class="small">@@Assume that the mixture has a density of 1.00 g cm⁻³ and a specific heat capacity of 4.18 J g⁻¹ K⁻¹.|||Холимгийн нягт 1.00 g cm⁻³, хувийн дулаан багтаамж 4.18 J g⁻¹ K⁻¹ гэж үзнэ.@@</p>
-    <div class="calc"><b>(i)</b><div class="row">@@ΔT at t = 2.5 min =|||t = 2.5 мин дахь ΔT =@@ <input id="c1i"> @@°C (from the graph, 1 decimal place)|||°C (графикаас, 1 аравтын орон)@@</div></div>
-    <div class="calc"><b>(ii)</b><div class="row">@@energy given out =|||ялгарсан энерги =@@ <input id="c1ii"> J</div></div>
-    <div class="calc"><b>(iii)</b><div class="row">@@moles of water formed, n(H₂O) =|||үүссэн усны моль, n(H₂O) =@@ <input id="c1iii"> mol</div></div>
-    <div class="calc"><b>(iv)</b><div class="row">ΔH<sub>neut</sub> = <select id="c1ivs"><option value="">@@sign|||тэмдэг@@</option><option>+</option><option>−</option></select> <input id="c1iv"> kJ mol⁻¹</div></div>
-    <div class="btnrow"><button class="btn primary" id="q1checkC">@@Check 1(c)|||1(c)-г шалгах@@</button> <button class="wb-link" data-wb="Q1">@@Work it out on the whiteboard|||Самбар дээр бодох@@</button></div>
+    <div class="qhead"><h3>@@1(c) Percentage error|||1(c) Хувийн алдаа@@</h3><span class="marks">[2]</span></div>
+    <p class="small"><b>(i)</b> @@Each thermometer reading has an uncertainty of ±0.5 °C. Calculate the maximum percentage error in your value of ΔT.|||Термометрийн заалт бүрийн тодорхойгүй байдал ±0.5 °C. Таны ΔT-ийн хамгийн их хувийн алдааг тооцоол.@@</p>
+    <div class="calc"><div class="row">@@% error =|||% алдаа =@@ <input id="c1c"> %</div></div>
+    <p class="small"><b>(ii)</b> @@Suggest one change that would reduce the percentage error in ΔT.|||ΔT-ийн хувийн алдааг багасгах нэг өөрчлөлт санал болго.@@</p>
+    <textarea id="q1cii" placeholder="@@In English…|||Англиар...@@"></textarea>
+    <div class="btnrow"><button class="btn primary" id="q1checkC">@@Check 1(c)|||1(c)-г шалгах@@</button></div>
     <div id="q1fbC" class="fb"></div>
-    <details class="teach"><summary>@@Teacher’s notes (example: ΔT = 12.6 °C)|||Багшийн тайлбар (жишээ: ΔT = 12.6 °C)@@</summary><div>
-      <p>@@<b>(ii)</b> q = m c ΔT = 50.0 × 4.18 × 12.6 = <b>2630 J</b> (the mass of the whole mixture: 25.0 + 25.0 cm³ = 50.0 g)|||<b>(ii)</b> q = m c ΔT = 50.0 × 4.18 × 12.6 = <b>2630 J</b> (холимгийн нийт масс: 25.0 + 25.0 cm³ = 50.0 g)@@</p>
-      <p>@@<b>(iii)</b> n(HCl) = 25.0 / 1000 × 2.00 = 0.0500 mol. NaOH (0.0550 mol) is in excess, so n(H₂O) = <b>0.0500 mol</b>.|||<b>(iii)</b> n(HCl) = 25.0 / 1000 × 2.00 = 0.0500 mol. NaOH (0.0550 mol) илүүдэлтэй тул n(H₂O) = <b>0.0500 mol</b>.@@</p>
-      <p>@@<b>(iv)</b> ΔH = −2630 / 0.0500 / 1000 = <b>−52.7 kJ mol⁻¹</b>: the temperature rose, so the reaction is <b>exothermic, sign −</b>.|||<b>(iv)</b> ΔH = −2630 / 0.0500 / 1000 = <b>−52.7 kJ mol⁻¹</b> — температур өссөн тул урвал <b>экзотерм, тэмдэг −</b>.@@</p>
-      <div class="note exam">@@<b class="t">Examiner’s tips</b>Use the mass of the whole mixture (50.0 g), not 25.0 g. The moles of water are set by the reagent that is not in excess (HCl). The temperature rose → heat given out → ΔH negative; a missing or wrong sign loses the mark. Divide by 1000 to turn J into kJ.|||<b class="t">Шалгагчийн зөвлөмж</b>25.0 g биш, холимгийн нийт масс 50.0 g-ийг ашигла. Усны мольийг илүүдэлгүй бодис (HCl) тодорхойлно. Температур өссөн → дулаан ялгарсан → ΔH сөрөг; тэмдэггүй эсвэл буруу тэмдэгтэй бол оноо алдана. J-ийг kJ болгохдоо 1000-д хуваана.@@</div>
+    <details class="teach"><summary>@@Teacher’s notes: 1(c)|||Багшийн тайлбар: 1(c)@@</summary><div>
+      <div class="eq">@@% error = (2 × 0.5) / ΔT × 100|||% алдаа = (2 × 0.5) / ΔT × 100@@</div>
+      <p>@@<b>(i)</b> ΔT is the difference of <b>two</b> temperatures, so its uncertainty is 2 × 0.5 = 1.0 °C. Example: 1.0 / 12.5 × 100 = 8.0 %.|||<b>(i)</b> ΔT нь <b>хоёр</b> температурын зөрүү тул тодорхойгүй байдал нь 2 × 0.5 = 1.0 °C. Жишээ: 1.0 / 12.5 × 100 = 8.0 %.@@</p>
+      <p>@@<b>(ii)</b> A thermometer with smaller divisions (0.1 or 0.2 °C) or a digital thermometer; or more concentrated solutions, which give a larger ΔT. Larger volumes of the same solutions give the same ΔT, so they do not help.|||<b>(ii)</b> Илүү жижиг хуваарьтай (0.1 эсвэл 0.2 °C) эсвэл дижитал термометр; эсвэл илүү өтгөн уусмал — ΔT том болно. Ижил уусмалын эзэлхүүнийг ихэсгэхэд ΔT өөрчлөгдөхгүй тул тус болохгүй.@@</p>
     </div></details>
   </div>
 
   <div class="card">
-    <div class="qhead"><h3>@@1(d) Percentage error|||1(d) Хувийн алдаа@@</h3><span class="marks">[1]</span></div>
-    <p class="small">@@Each thermometer reading has an uncertainty of ±0.5 °C. Calculate the maximum percentage error in your value of ΔT in 1(c)(i).|||Термометрийн заалт бүрийн тодорхойгүй байдал ±0.5 °C. 1(c)(i)-д олсон ΔT-ийн хамгийн их хувийн алдааг тооцоол.@@</p>
-    <div class="calc"><div class="row">@@% error =|||% алдаа =@@ <input id="c1d"> %</div></div>
+    <div class="qhead"><h3>@@1(d) Evaluation|||1(d) Үнэлгээ@@</h3><span class="marks">[2]</span></div>
+    <p class="small"><b>(i)</b> @@Explain why FA 2 is used in excess.|||FA 2-ыг яагаад илүүдэлтэй авдгийг тайлбарла.@@</p>
+    <textarea id="q1di" placeholder="@@In English…|||Англиар...@@"></textarea>
+    <p class="small"><b>(ii)</b> @@A data book gives ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹. Your value is less negative. Give the main reason for this, and suggest one improvement to the apparatus.|||Лавлах номонд ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹ гэж өгсөн. Таны утга сөрөг багатай гарсан. Үүний гол шалтгааныг бичиж, багажийг сайжруулах нэг арга санал болго.@@</p>
+    <textarea id="q1dii" placeholder="@@In English…|||Англиар...@@"></textarea>
     <div class="btnrow"><button class="btn primary" id="q1checkD">@@Check 1(d)|||1(d)-г шалгах@@</button></div>
     <div id="q1fbD" class="fb"></div>
     <details class="teach"><summary>@@Teacher’s notes: 1(d)|||Багшийн тайлбар: 1(d)@@</summary><div>
-      <div class="eq">@@% error = (2 × 0.5) / ΔT × 100|||% алдаа = (2 × 0.5) / ΔT × 100@@</div>
-      <p>@@ΔT is the difference of <b>two</b> temperatures, so its uncertainty is 2 × 0.5 = 1.0 °C. Example: 1.0 / 12.6 × 100 = 7.9 %.|||ΔT нь <b>хоёр</b> температурын зөрүү тул тодорхойгүй байдал нь 2 × 0.5 = 1.0 °C. Жишээ: 1.0 / 12.6 × 100 = 7.9 %.@@</p>
-    </div></details>
-  </div>
-
-  <div class="card">
-    <div class="qhead"><h3>@@1(e) Evaluation|||1(e) Үнэлгээ@@</h3><span class="marks">[2]</span></div>
-    <p class="small"><b>(i)</b> @@Explain why FA 2 is used in excess.|||FA 2-ыг яагаад илүүдэлтэй авдгийг тайлбарла.@@</p>
-    <textarea id="q1ei" placeholder="@@In English…|||Англиар...@@"></textarea>
-    <p class="small"><b>(ii)</b> @@A data book gives ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹. Your value is less negative. Give the main reason for this, and suggest one improvement to the apparatus.|||Лавлах номонд ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹ гэж өгсөн. Таны утга сөрөг багатай гарсан. Үүний гол шалтгааныг бичиж, багажийг сайжруулах нэг арга санал болго.@@</p>
-    <textarea id="q1eii" placeholder="@@In English…|||Англиар...@@"></textarea>
-    <div class="btnrow"><button class="btn primary" id="q1checkE">@@Check 1(e)|||1(e)-г шалгах@@</button></div>
-    <div id="q1fbE" class="fb"></div>
-    <details class="teach"><summary>@@Teacher’s notes: 1(e)|||Багшийн тайлбар: 1(e)@@</summary><div>
       <p>@@<b>(i)</b> So that all the HCl reacts: the HCl is the limiting reagent, so the moles of water formed equal the moles of HCl, which are known exactly.|||<b>(i)</b> Бүх HCl урвалд орохын тулд: HCl хязгаарлагч бодис тул үүсэх усны моль нь яг мэдэгдэж буй HCl-ийн мольтой тэнцүү.@@</p>
-      <p>@@<b>(ii)</b> Heat is lost to the surroundings (and taken up by the cup and thermometer), so ΔT is too small. Improvement: a lid on the cup, or a second polystyrene cup outside the first (more insulation).|||<b>(ii)</b> Дулаан орчиндоо алдагдана (аяга, термометр ч шингээнэ), тиймээс ΔT хэт бага гарна. Сайжруулалт: аягыг таглах, эсвэл хоёр дахь хөөсөнцөр аягыг гадна нь углах (илүү тусгаарлалт).@@</p>
+      <p>@@<b>(ii)</b> Heat is lost to the surroundings while the mixture warms up (and some is taken up by the cup and thermometer), so the highest temperature and ΔT are too small. Improvement: a lid on the cup, or a second polystyrene cup outside the first (more insulation).|||<b>(ii)</b> Холимог халах хооронд дулаан орчиндоо алдагдана (аяга, термометр ч шингээнэ), тиймээс хамгийн их температур ба ΔT хэт бага гарна. Сайжруулалт: аягыг таглах, эсвэл хоёр дахь хөөсөнцөр аягыг гадна нь углах (илүү тусгаарлалт).@@</p>
       <div class="note exam">@@<b class="t">Examiner’s tips</b>“Human error” and “use more accurate apparatus” without saying how are not accepted. The reason and the improvement must both be about heat loss.|||<b class="t">Шалгагчийн зөвлөмж</b>«Human error» болон яаж гэдгийг хэлэхгүйгээр «илүү нарийн багаж хэрэглэх» гэсэн хариултыг хүлээж авахгүй. Шалтгаан ба сайжруулалт хоёулаа дулааны алдагдлын тухай байх ёстой.@@</div>
     </div></details>
   </div>
@@ -341,11 +337,13 @@ textarea.cell{min-height:56px;font-size:.88rem}
     <ul>
       <li>@@A thermometer with 1 °C divisions is read to 0.5 °C (.0 or .5).|||1 °C-ийн хуваарьтай термометрийг 0.5 °C хүртэл уншина (.0 эсвэл .5).@@</li>
       <li>@@Unit in the heading: <span class="mono">/ °C</span>, <span class="mono">(°C)</span>, <span class="mono">in °C</span>.|||Нэгж гарчигт: <span class="mono">/ °C</span>, <span class="mono">(°C)</span>, <span class="mono">in °C</span>.@@</li>
-      <li>@@Graph scales: 1, 2 or 5 (×10ⁿ) per 20 small squares. Points as × or ⊙, accurate to half a square.|||Графикийн масштаб: 20 жижиг нүдэнд 1, 2, 5 (×10ⁿ). Цэгүүд × эсвэл ⊙-ээр, хагас нүдний нарийвчлалтай.@@</li>
       <li>@@Significant figures of calculated values: the same as, or one more than, the fewest s.f. in the data.|||Тооцоолсон утгын s.f.: өгөгдлийн хамгийн бага s.f.-тэй тэнцүү эсвэл нэгээр илүү.@@</li>
       <li>@@ECF: a correct calculation using an earlier wrong value still earns the following marks.|||ECF: өмнөх алдаатай утгаар зөв тооцоо хийвэл дараагийн оноо авна.@@</li>
       <li>@@An enthalpy change is given with its sign: − for exothermic, + for endothermic.|||Энтальпийн өөрчлөлтийг тэмдэгтэй нь бичнэ: экзотерм бол −, эндотерм бол +.@@</li>
     </ul>
+    <h3>@@The calculation in short|||Тооцоо товчоор@@</h3>
+    <div class="eq">q = m × c × ΔT      n(H₂O) = n(HCl)      ΔH = − q ÷ n(H₂O) ÷ 1000</div>
+    <p class="small">@@q in J, m in g (1 cm³ of solution = 1.00 g), c = 4.18 J g⁻¹ K⁻¹, ΔT in °C (a rise of 1 °C is a rise of 1 K), ΔH in kJ mol⁻¹.|||q — J, m — g (1 cm³ уусмал = 1.00 g), c = 4.18 J g⁻¹ K⁻¹, ΔT — °C (1 °C-ийн өсөлт = 1 K-ийн өсөлт), ΔH — kJ mol⁻¹.@@</p>
     <h3>@@Sources of error and uncertainty (syllabus)|||Алдааны эх үүсвэр ба тодорхойгүй байдал (syllabus)@@</h3>
     <ul>
       <li>@@The answer “human error” is not accepted.|||«Human error» гэсэн хариулт хүлээн авахгүй.@@</li>
@@ -355,7 +353,7 @@ textarea.cell{min-height:56px;font-size:.88rem}
   </div>
   <div class="card">
     <h3>@@Data (for this task)|||Өгөгдөл (энэ даалгаварт)@@</h3>
-    <p class="mono small">@@c(solution) = 4.18 J g⁻¹ K⁻¹ · density of the solutions = 1.00 g cm⁻³<br>data-book value: ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹|||c(уусмал) = 4.18 J g⁻¹ K⁻¹ · уусмалын нягт = 1.00 g cm⁻³<br>лавлах утга: ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹@@</p>
+    <p class="mono small">@@c(water) = 4.18 J g⁻¹ K⁻¹ · density of the solutions = 1.00 g cm⁻³<br>data-book value: ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹|||c(ус) = 4.18 J g⁻¹ K⁻¹ · уусмалын нягт = 1.00 g cm⁻³<br>лавлах утга: ΔH<sub>neut</sub> = −57.1 kJ mol⁻¹@@</p>
   </div>
 </section>
 
@@ -388,7 +386,7 @@ textarea.cell{min-height:56px;font-size:.88rem}
 <script>
 (function(){
 "use strict";
-const CFG={"id": "n01", "gt": [0, 0, 0, 0, 0], "qtot": [15], "parts": [["q1a", "1(a)", 4], ["q1b", "1(b)", 4], ["q1c", "1(c)", 4], ["q1d", "1(d)", 1], ["q1e", "1(e)", 2]]};
+const CFG={"id": "n02", "gt": [0, 0, 0, 0, 0], "qtot": [13], "parts": [["q1a", "1(a)", 4], ["q1b", "1(b)", 5], ["q1c", "1(c)", 2], ["q1d", "1(d)", 2]]};
 /* ================= shared library for 9701/35 interactive papers ================= */
 const PFX="chem9701_35"+CFG.id+"_";
 const $=(s,el)=>(el||document).querySelector(s);
@@ -431,8 +429,8 @@ function grade(t){const g=CFG.gt;return t>=g[0]?"A":t>=g[1]?"B":t>=g[2]?"C":t>=g
 /* ---------- progress and results ---------- */
 const PARTS=CFG.parts;
 /* parts marked by matching words in written answers: a teacher should confirm these */
-const KEYWORD_PARTS=new Set(["q1e"]);
-const PART_BUTTON={"q1a":"q1checkA","q1b":"q1checkB","q1c":"q1checkC","q1d":"q1checkD","q1e":"q1checkE"};
+const KEYWORD_PARTS=new Set(["q1c","q1d"]);
+const PART_BUTTON={"q1a":"q1checkA","q1b":"q1checkB","q1c":"q1checkC","q1d":"q1checkD"};
 const QUESTIONS=CFG.qtot.map((marks,i)=>{const n=i+1,id="q"+n;const tab=$(`#tabs button[data-tab="${id}"]`);const h=$(`#tab-${id} h2`);
   return {id,n,marks,min:Math.max(10,Math.round(marks*110/40/5)*5),title:(tab?tab.textContent:"").replace(/^\s*\d+\.\s*/,"").trim(),text:(h?h.textContent:"").replace(/^\s*\d+\.\s*/,"").trim()};});
 const MAX=PARTS.reduce((a,p)=>a+p[2],0);
@@ -776,96 +774,89 @@ function ResultsList(box,o){const K=o.key;const sv=store.get(K,[]);$(box).innerH
     pick(rows,tests){const used=new Set();return tests.map(f=>{const i=rows.findIndex((r,j)=>!used.has(j)&&f(r.h));if(i>=0)used.add(i);return i;});}};}
 const UNIT={g:h=>/(\/\s*g\b|\(\s*g\s*\)|\bin\s*g(ram)?s?\b)/.test(h),cm3:h=>/(\/\s*cm\s*(3|³)|\(\s*cm\s*(3|³)\s*\)|in\s*cm\s*(3|³))/.test(h),s:h=>/(\/\s*s\b|\(\s*s\s*\)|in\s*s(ec(ond)?s?)?\b)/.test(h),C:h=>/(\/\s*°?\s*c\b|\(\s*°?\s*c\s*\)|in\s*°\s*c)/.test(h),bad:h=>/\b(ml|cc|weight|gm)\b/.test(h)};
 
-/* ======================= Practice task: enthalpy change of neutralisation ======================= */
+/* ======================= Practice task: enthalpy change of neutralisation (no graph) ======================= */
 /* accuracy of ΔT against the supervisor's: within 1.5 °C → 1 mark, within 1.0 °C → 2 marks */
 const bracket=d=>(d<=1.5+1e-9?1:0)+(d<=1.0+1e-9?1:0);
 
 /* ---------------- Q1 enthalpy of neutralisation ---------------- */
 /* 25.0 cm3 of 2.00 M HCl + 25.0 cm3 of 2.20 M NaOH: 0.0500 mol of water; the cup keeps EF of the heat,
-   the thermometer settles in about TAU min, and the mixture then cools by COOL °C per min. */
-const DHN=57100,EF=0.92,COOL=0.32,TAU=0.12,NACID=0.0250*2.00,MIX=2.5;
+   the thermometer settles in about TAU min, and the mixture then cools by COOL °C per min.
+   After mixing the student stirs in steps of STEP s, up to SMAX s. */
+const DHN=57100,EF=0.92,COOL=0.32,TAU=0.12,NACID=0.0250*2.00,STEP=10,SMAX=180;
 const RISE=NACID*DHN*EF/(50*4.18);
-const fresh=()=>({T0:+(18.5+Math.random()*4).toFixed(2),drift:(Math.random()-0.5)*0.06,t:null,acid:false,alk:false,tip:null,tipped:false});
+const fresh=()=>({T0:+(18.5+Math.random()*4).toFixed(2),acid:false,alk:false,therm:false,tipped:false,s:null});
 const EN=store.get("en",null)||fresh();
 const enLog=Logger("#en_log");const enObs=t=>$("#en_obs").textContent=t;const enWarn=t=>{const w=$("#en_warn");w.hidden=!t;w.textContent=t||"";};
-function Tat(t,o){o=o||EN;let T=o.T0+o.drift*t;if(o.tip!=null&&t>o.tip){const x=t-o.tip;T+=RISE*(1-Math.exp(-x/TAU))-COOL*x;}return T;}
-const SCHED=[0,0.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8];
-const SUPD1=(()=>{const o={T0:20,drift:0,tip:MIX};const r=SCHED.map(t=>Math.round(Tat(t,o)*2)/2);return Math.max(...r)-r[0];})();
+/* temperature s seconds after FA 2 was added (s = null: before adding) */
+function Tat(s,o){o=o||EN;if(s==null)return o.T0;const x=s/60;return o.T0+RISE*(1-Math.exp(-x/TAU))-COOL*x;}
+const r05=T=>Math.round(T*2)/2;
+/* the supervisor's ΔT: readings to 0.5 °C at every step, highest minus initial */
+const SUPD=(()=>{const o={T0:20};let hi=-1e9;for(let s=0;s<=SMAX;s+=STEP)hi=Math.max(hi,r05(Tat(s,o)));return hi-r05(o.T0);})();
 function drawEN(){const xl=y=>100+(y-180)*14/150,xr=y=>220-(y-180)*14/150;
   let g=`<path d="M60 170 L60 340 Q60 350 70 350 L250 350 Q260 350 260 340 L260 170" fill="var(--glass)" fill-opacity=".2" stroke="var(--ink)" stroke-width="1.6"/><path d="M100 180 L220 180 L206 330 L114 330Z" fill="#f2efe8" stroke="#9a937f" stroke-width="1.6"/>`;
   if(EN.acid){const y=EN.tipped?215:272;g+=`<path d="M${xl(y).toFixed(1)} ${y} L${xr(y).toFixed(1)} ${y} L206 330 L114 330Z" fill="rgba(180,215,240,.6)"/>`;}
-  if(EN.t!=null){const T=Tat(EN.t);g+=`<rect x="165" y="40" width="8" height="282" rx="4" fill="#fff" stroke="var(--ink)"/><circle cx="169" cy="320" r="7" fill="#c62828"/>`;const h=Math.max(0,Math.min(270,(T+10)/120*270));g+=`<rect x="167" y="${320-h}" width="4" height="${h}" fill="#c62828"/>`;}
+  if(EN.therm){const T=Tat(EN.s);g+=`<rect x="165" y="40" width="8" height="282" rx="4" fill="#fff" stroke="var(--ink)"/><circle cx="169" cy="320" r="7" fill="#c62828"/>`;const h=Math.max(0,Math.min(270,(T+10)/120*270));g+=`<rect x="167" y="${320-h}" width="4" height="${h}" fill="#c62828"/>`;}
   g+=`<rect x="290" y="150" width="26" height="180" fill="var(--glass)" fill-opacity=".25" stroke="var(--ink)" stroke-width="1.4"/><rect x="282" y="330" width="42" height="6" fill="var(--ink)"/><text x="303" y="142" font-size="10" text-anchor="middle" fill="var(--muted)">FA 2</text>`;
   if(EN.alk&&!EN.tipped)g+=`<rect x="292" y="228" width="22" height="101" fill="rgba(180,215,240,.7)"/>`;
-  $("#en_svg").innerHTML=g;$("#en_time").textContent=EN.t==null?"—":`${EN.t.toFixed(1)} @@min|||мин@@`;
-  drawScale($("#en_lens"),EN.t!=null?Tat(EN.t):null,{k:30,min:-10,max:110,minor:1,major:5,liquid:"#c62828",empty:"@@no thermometer|||термометр алга@@"});store.set("en",EN);}
+  $("#en_svg").innerHTML=g;$("#en_time").textContent=EN.s==null?"—":`${EN.s} @@s|||с@@`;
+  drawScale($("#en_lens"),EN.therm?Tat(EN.s):null,{k:30,min:-10,max:110,minor:1,major:5,liquid:"#c62828",empty:"@@no thermometer|||термометр алга@@"});store.set("en",EN);}
 $$("[data-en]").forEach(b=>b.onclick=()=>{const c=b.dataset.en;
   if(c==="acid"){if(EN.acid)return toast("@@FA 1 is already in the cup.|||FA 1 аль хэдийн аяганд байна.@@");EN.acid=true;enLog.add("@@25.0 cm³ of FA 1 → cup|||25.0 cm³ FA 1 → аяга@@");
-    enObs(EN.alk?"@@FA 1 is in the cup and FA 2 is ready. Put in the thermometer and start the stopwatch.|||FA 1 аяганд, FA 2 бэлэн. Термометр дүрж, секундомерийг эхлүүлнэ үү.@@":"@@25.0 cm³ of FA 1 is in the cup. Now measure 25.0 cm³ of FA 2 in the second cylinder.|||Аяганд 25.0 cm³ FA 1 байна. Одоо хоёр дахь цилиндрт 25.0 cm³ FA 2 хэмжинэ үү.@@");}
+    enObs(EN.alk?"@@FA 1 is in the cup and FA 2 is ready. Put the thermometer in the FA 1.|||FA 1 аяганд, FA 2 бэлэн. Термометрийг FA 1-д дүрнэ үү.@@":"@@25.0 cm³ of FA 1 is in the cup. Now measure 25.0 cm³ of FA 2 in the second cylinder.|||Аяганд 25.0 cm³ FA 1 байна. Одоо хоёр дахь цилиндрт 25.0 cm³ FA 2 хэмжинэ үү.@@");}
   else if(c==="alk"){if(EN.alk)return toast("@@FA 2 is already measured.|||FA 2-ыг аль хэдийн хэмжсэн.@@");EN.alk=true;enLog.add("@@25.0 cm³ of FA 2 measured (beside the cup)|||25.0 cm³ FA 2 хэмжив (аяганы хажууд)@@");
-    enObs(EN.t==null?"@@FA 2 is ready beside the cup. Put in the thermometer and start the stopwatch.|||FA 2 аяганы хажууд бэлэн. Термометр дүрж, секундомерийг эхлүүлнэ үү.@@":"@@FA 2 is ready. Add it at t = 2.5 min.|||FA 2 бэлэн. t = 2.5 мин-д нэмнэ.@@");}
-  else if(c==="start"){if(!EN.acid)return toast("@@First put FA 1 in the cup.|||Эхлээд аяганд FA 1 хийнэ үү.@@");if(EN.t!=null)return toast("@@The stopwatch is already running.|||Секундомер аль хэдийн явж байна.@@");EN.t=0;enLog.add("t = 0");enObs("@@t = 0.0 min. Read the thermometer and write it down.|||t = 0.0 мин. Термометрийг уншиж бич.@@");}
-  else if(c==="wait"){if(EN.t==null)return toast("@@The stopwatch has not started.|||Секундомер эхлээгүй.@@");if(EN.t>=8)return toast("@@8 minutes reached: the experiment is over.|||8 минут хүрсэн — туршилт дууслаа.@@");EN.t=+(EN.t+0.5).toFixed(1);
-    if(EN.t===MIX&&!EN.tipped)enObs("@@t = 2.5 min: add all the FA 2 now and stir. No reading at this time.|||t = 2.5 мин — FA 2-ыг одоо бүгдийг нь хийж хутга. Энэ үед хэмжилт хийхгүй.@@");
-    else if(EN.t===MIX)enObs("@@t = 2.5 min: no reading at this time (keep stirring).|||t = 2.5 мин — энэ үед хэмжилт хийхгүй (хутгасаар байна).@@");
-    else enObs(`t = ${EN.t.toFixed(1)} @@min. Read the temperature and write it down.|||мин. Температурыг уншиж бич.@@`);
-    if(EN.t>MIX&&!EN.tipped)enWarn("@@t = 2.5 min has passed but FA 2 has not been added!|||t = 2.5 мин өнгөрсөн боловч FA 2 нэмээгүй байна!@@");}
-  else if(c==="tip"){if(EN.t==null)return toast("@@The stopwatch has not started.|||Секундомер эхлээгүй.@@");if(!EN.alk)return toast("@@First measure 25.0 cm³ of FA 2.|||Эхлээд 25.0 cm³ FA 2 хэмжинэ үү.@@");if(EN.tipped)return toast("@@Already added.|||Аль хэдийн нэмсэн.@@");EN.tipped=true;EN.tip=EN.t;enLog.add(`t = ${EN.t.toFixed(1)} @@min: FA 2 added|||мин: FA 2 нэмэв@@`);
-    enWarn(Math.abs(EN.t-MIX)>1e-9?`@@FA 2 added at t =|||FA 2-ыг t =@@ ${EN.t.toFixed(1)} @@min; the method says t = 2.5 min.|||мин-д нэмсэн — аргачлалаар t = 2.5 мин.@@`:"");enObs("@@The mixture warms up quickly; stirring. Next reading at t = 3.0 min.|||Холимог хурдан халж байна; хутгаж байна. Дараагийн хэмжилт t = 3.0 мин-д.@@");}
+    enObs(EN.therm?"@@FA 2 is ready. Once you have recorded the initial temperature, add it to the cup.|||FA 2 бэлэн. Эхний температурыг бүртгэсний дараа аяганд нэмнэ.@@":"@@FA 2 is ready beside the cup. Put the thermometer in the FA 1.|||FA 2 аяганы хажууд бэлэн. Термометрийг FA 1-д дүрнэ үү.@@");}
+  else if(c==="therm"){if(!EN.acid)return toast("@@First put FA 1 in the cup.|||Эхлээд аяганд FA 1 хийнэ үү.@@");if(EN.therm)return toast("@@The thermometer is already in the cup.|||Термометр аль хэдийн аяганд байна.@@");EN.therm=true;enLog.add("@@thermometer in FA 1, stirred|||термометр FA 1-д, хутгав@@");
+    enObs("@@Read the temperature of FA 1 and record it as the initial temperature. It does not change while you wait.|||FA 1-ийн температурыг уншиж, эхний температур болгон бүртгэ. Хүлээхэд өөрчлөгдөхгүй.@@");}
+  else if(c==="tip"){if(!EN.therm)return toast("@@First put in the thermometer and record the initial temperature.|||Эхлээд термометр дүрж, эхний температурыг бүртгэнэ үү.@@");if(!EN.alk)return toast("@@First measure 25.0 cm³ of FA 2.|||Эхлээд 25.0 cm³ FA 2 хэмжинэ үү.@@");if(EN.tipped)return toast("@@Already added.|||Аль хэдийн нэмсэн.@@");
+    EN.tipped=true;EN.s=0;enLog.add("@@all FA 2 added, stirring (0 s)|||FA 2-ыг бүгдийг нэмж, хутгаж байна (0 с)@@");enWarn("");
+    enObs("@@FA 2 has just been added. Keep stirring and watch the thermometer.|||FA 2-ыг дөнгөж нэмлээ. Хутгасаар, термометрийг ажигла.@@");}
+  else if(c==="wait"){if(!EN.tipped)return toast("@@First add the FA 2 to the cup.|||Эхлээд FA 2-ыг аяганд нэмнэ үү.@@");if(EN.s>=SMAX)return toast("@@3 minutes have passed: the experiment is over.|||3 минут өнгөрлөө — туршилт дууслаа.@@");
+    const before=r05(Tat(EN.s));EN.s+=STEP;const now=r05(Tat(EN.s));enLog.add(`${EN.s} @@s|||с@@`);
+    enObs(now>before?"@@The temperature is rising. Keep stirring.|||Температур өсөж байна. Хутгасаар байна.@@":now<before?"@@The temperature has started to fall: the highest reading has passed.|||Температур буурч эхэллээ — хамгийн их заалт өнгөрсөн.@@":"@@The reading has not changed in the last 10 s.|||Сүүлийн 10 с-д заалт өөрчлөгдөөгүй.@@");}
   else if(c==="reset"){if(!confirm("@@Start the simulation again?|||Симуляцийг шинээр эхлүүлэх үү?@@"))return;Object.assign(EN,fresh());enWarn("");enObs("@@Start by putting 25.0 cm³ of FA 1 into the cup.|||Аяганд 25.0 cm³ FA 1 хийж эхэлнэ үү.@@");enLog.add("@@— started again —|||— шинээр эхлэв —@@");}
   drawEN();});
 drawEN();
-{const tb=$("#en_tt tbody");SCHED.forEach((t,i)=>tb.insertAdjacentHTML("beforeend",`<tr><td><input id="en_t${i}"></td><td><input id="en_T${i}"></td></tr>`));}
-function enData(){const d=[];SCHED.forEach((_,i)=>{const x=num($("#en_t"+i).value),y=num($("#en_T"+i).value);if(isFinite(x)&&isFinite(y))d.push([x,y]);});return d;}
-/* the time of mixing, in minutes, or in seconds when the table is in seconds */
-const tipX=()=>{const d=enData();return d.length&&Math.max(...d.map(p=>p[0]))>20?MIX*60:MIX;};
-$("#q1checkA").onclick=()=>{const L=[];let m=0;const h0=$("#en_h0").value.toLowerCase(),h1=$("#en_h1").value.toLowerCase();const d=enData();const Ts=SCHED.map((_,i)=>$("#en_T"+i).value);
-  const sec=tipX()===MIX*60;const times=d.map(p=>p[0]/(sec?60:1));const timesOK=SCHED.every(t=>times.some(x=>Math.abs(x-t)<1e-6))&&!times.some(x=>Math.abs(x-MIX)<1e-6);
-  const I=d.length===16&&timesOK&&/time/.test(h0)&&(/(\/\s*min|\(\s*min|in\s*min)/.test(h0)||UNIT.s(h0))&&/temp/.test(h1)&&UNIT.C(h1);
-  L.push(li(I,"<b>I</b> @@16 temperatures with their matching times (0–2.0, 3.0–8.0 min), correct units.|||16 температур тохирох хугацаатайгаа (0–2.0, 3.0–8.0 мин), нэгж зөв.@@"+(I?"":" <span class='small muted'>@@(time / min, temperature / °C; t = 2.5 min must not be included)|||(time / min, temperature / °C; t = 2.5 мин ороогүй байх)@@</span>")));m+=I;
-  const filled=Ts.filter(s=>clean(s)!=="");const II=filled.length===16&&filled.every(s=>dp(s)===1&&/[05]$/.test(clean(s)))&&filled.some(s=>/\.0$/.test(clean(s)))&&filled.some(s=>/\.5$/.test(clean(s)));
-  L.push(li(II,"<b>II</b> @@All temperatures to .0 or .5, at least one .0 and one .5.|||Бүх температур .0/.5-аар, дор хаяж нэг .0, нэг .5.@@"));m+=II;
-  let q=0,tx="";if(d.length>=10){const T0=num(Ts[0]);const dT=Math.max(...d.map(p=>p[1]))-T0;if(isFinite(dT)){const diff=Math.abs(dT-SUPD1);q=bracket(diff);tx=`@@Your ΔT =|||Таны ΔT =@@ ${dT.toFixed(1)} @@°C, supervisor’s ≈|||°C, хянагчийнх ≈@@ ${SUPD1.toFixed(1)} @@°C, difference|||°C, зөрүү@@ ${diff.toFixed(1)} °C.`;}}
+/* the student's ΔT: their own rise if it is a number, otherwise highest − initial */
+function enDT(){const r=num($("#en_v2").value);if(isFinite(r))return r;return num($("#en_v1").value)-num($("#en_v0").value);}
+$("#q1checkA").onclick=()=>{const L=[];let m=0;const h=[0,1,2].map(i=>$("#en_h"+i).value.toLowerCase());const v=[0,1,2].map(i=>$("#en_v"+i).value);
+  const names=[/(initial|start|before|fa\s*1)/.test(h[0])&&/temp/.test(h[0]),/(highest|max)/.test(h[1])&&/temp/.test(h[1]),/(rise|change|increase|difference|δ\s*t|delta)/.test(h[2])];
+  const units=[UNIT.C(h[0]),UNIT.C(h[1]),UNIT.C(h[2])||/(\/\s*k\b|\(\s*k\s*\)|in\s*k\b)/.test(h[2])];
+  const I=names.every(Boolean)&&units.every(Boolean)&&v.every(s=>isFinite(num(s)));
+  L.push(li(I,"<b>I</b> @@All three values, each heading naming the quantity with its unit.|||Гурван утга бүгд, гарчиг бүр хэмжигдэхүүнээ нэгжтэй нь нэрлэсэн.@@"+(I?"":" <span class='small muted'>@@(for example initial temperature / °C, highest temperature / °C, temperature rise / °C)|||(жишээ нь initial temperature / °C, highest temperature / °C, temperature rise / °C)@@</span>")));m+=I;
+  const T0=num(v[0]),T1=num(v[1]),R=num(v[2]);const read05=[v[0],v[1]].every(s=>dp(s)===1&&/[05]$/.test(clean(s)));
+  const sub=isFinite(R)&&isFinite(T0)&&isFinite(T1)&&Math.abs(R-(T1-T0))<0.05;const II=read05&&sub;
+  L.push(li(II,"<b>II</b> @@Both readings to .0 or .5, and ΔT = highest − initial.|||Хоёр заалт .0/.5-аар, ΔT = хамгийн их − эхний.@@"+(II?"":` <span class='small muted'>(${[!read05&&"@@read the thermometer to 0.5 °C and write one decimal place, e.g. 21.5|||термометрийг 0.5 °C хүртэл уншиж, нэг аравтын оронтой бич, жишээ нь 21.5@@",!sub&&"@@check the subtraction|||хасалтаа шалга@@"].filter(Boolean).join("; ")})</span>`)));m+=II;
+  let q=0,tx="";const dT=isFinite(T0)&&isFinite(T1)?T1-T0:NaN;if(isFinite(dT)){const diff=Math.abs(dT-SUPD);q=bracket(diff);tx=`@@Your ΔT =|||Таны ΔT =@@ ${dT.toFixed(1)} @@°C, supervisor’s ≈|||°C, хянагчийнх ≈@@ ${SUPD.toFixed(1)} @@°C, difference|||°C, зөрүү@@ ${diff.toFixed(1)} °C.`;}
   L.push(li(q>=1,"<b>III</b> @@Difference in ΔT ≤ 1.5 °C|||ΔT-ийн зөрүү ≤ 1.5 °C@@"));L.push(li(q>=2,"<b>IV</b> @@Difference in ΔT ≤ 1.0 °C|||ΔT-ийн зөрүү ≤ 1.0 °C@@"));if(tx)L.push(`<div class="small muted">${tx}</div>`);m+=q;
   $("#q1fbA").innerHTML=fbBlock(L,m,4);setScore("q1a",m);};
-const GR=Graph("#en_graph",{key:"g1",lines:true,W:180,H:160,l1n:2,xopts:[0.5,1,2,2.5,3,4,30,60],yopts:[0.5,1,2,2.5,3,4,5],l1label:"@@Line 1 (before adding: straight)|||Шугам 1 (нэмэхийн өмнө — шулуун)@@",l2label:"@@Line 2 (cooling: straight)|||Шугам 2 (хөрөлт — шулуун)@@",
-  l1hint:"@@Line 1: 2 points of a straight line through the points before adding, from t = 0 to t = 2.5 min (or beyond).|||Шугам 1: нэмэхийн өмнөх цэгүүдийг дагасан шулууны 2 цэг — t = 0-ээс t = 2.5 мин хүртэл (эсвэл цааш).@@",l2hint:"@@Line 2: 2 points of a straight line through the cooling points, from t = 2.5 min to 8 min.|||Шугам 2: хөрөлтийн цэгүүдийг дагасан шулууны 2 цэг — t = 2.5 мин-ээс 8 мин хүртэл.@@"});
-$("#q1checkB").onclick=()=>{const L=[];let m=0;const d=enData();const tx=tipX();const lab=GR.labels(/time/,/temp/);
-  const xl=$$("#en_graph [data-g=xl]")[0].value.toLowerCase(),yl=$$("#en_graph [data-g=yl]")[0].value.toLowerCase();
-  const I=lab.x&&lab.y&&(/(min|\/\s*s\b|\(\s*s\s*\))/.test(xl))&&UNIT.C(yl);L.push(li(I,"<b>I</b> @@Temperature on y, time on x; with labels and units.|||y-д температур, x-д хугацаа; нэр, нэгжтэй.@@"));m+=I;
-  const maxT=d.length?Math.max(...d.map(p=>p[1])):NaN;const ext=d.concat([[tx,maxT+2]]);
-  const II=GR.goodScale()&&d.length>0&&ext.every(p=>GR.inGrid(p[0],p[1]))&&GR.half(ext);
-  L.push(li(II,"<b>II</b> @@Scales of 1, 2 or 5 (or multiples) and the points (including the highest + 2 °C) using more than half of each axis.|||Масштаб 1, 2, 5-ын үржвэр ба цэгүүд (хамгийн их + 2 °C-ийг оруулаад) тэнхлэг бүрийн хагасаас илүүг эзэлнэ.@@"));m+=II;
-  const III=d.length>=9&&GR.points(d);L.push(li(III,"<b>III</b> @@All points plotted to within half a square, at least 9 temperatures.|||Бүх цэг хагас нүдний нарийвчлалтай, дор хаяж 9 температур.@@"));m+=III;
-  let IV=false,why="";const f1=GR.fn(GR.G.L1),f2=GR.fn(GR.G.L2);
-  if(!(f1&&GR.G.L1.length===2&&f2&&GR.G.L2.length===2))why="@@two straight lines (2 points each) are needed|||хоёр шулуун (тус бүр 2 цэг) хэрэгтэй@@";
-  else{const pre=GR.nonAnom(d.filter(p=>p[0]<=tx+1e-9));const imax=d.findIndex(p=>p[1]===maxT);const post=GR.nonAnom(d.filter(p=>p[0]>=d[imax][0]-1e-9));
-    const r1=GR.G.L1.map(p=>p[0]),r2=GR.G.L2.map(p=>p[0]);const hs=GR.halfSq();
-    const ext1=Math.max(...r1)>=tx-hs.x,ext2=Math.min(...r2)<=tx+hs.x;const fit1=GR.fit("L1",pre,0.3),fit2=GR.fit("L2",post,0.3);const above=f2(tx)>=maxT-hs.y;
-    IV=ext1&&ext2&&fit1&&fit2&&above;why=IV?"":[!fit1&&"@@line 1 does not fit the points before adding well|||шугам 1 нэмэхийн өмнөх цэгүүдийг сайн дагахгүй@@",!fit2&&"@@line 2 does not fit the cooling points well|||шугам 2 хөрөлтийн цэгүүдийг сайн дагахгүй@@",!(ext1&&ext2)&&"@@extend both lines to t = 2.5 min|||хоёр шугамыг t = 2.5 мин хүртэл сунга@@",!above&&`@@the value of line 2 at t = 2.5 min (|||шугам 2-ын t = 2.5 мин дахь утга (@@${f2(tx).toFixed(1)}@@) is lower than the highest measured (|||) хэмжсэн хамгийн их (@@${maxT}@@)|||) -аас бага@@`].filter(Boolean).join("; ");}
-  L.push(li(IV,"<b>IV</b> @@Two straight lines, extended to t = 2.5 min, the value of line 2 at t = 2.5 ≥ the highest temperature.|||Хоёр шулуун, t = 2.5 мин хүртэл сунгасан, 2-р шугамын t = 2.5 дахь утга ≥ хамгийн их температур.@@"+(why?` <span class="small muted">(${why})</span>`:"")));m+=IV;
-  $("#q1fbB").innerHTML=fbBlock(L,m,4);setScore("q1b",m);};
-$("#q1checkC").onclick=()=>{const L=[];let m=0;const tx=tipX();const f1=GR.fn(GR.G.L1),f2=GR.fn(GR.G.L2);const s=GR.sc();
-  const gT=f1&&f2?f2(tx)-f1(tx):NaN;const a=$("#c1i").value;const A=num(a);
-  const i=isFinite(gT)&&dp(a)===1&&Math.abs(A-gT)<=Math.max(s.ys/20,0.1)+1e-9;L.push(li(i,`<b>(i)</b> @@ΔT from the graph, to 1 decimal place|||ΔT графикаас, 1 аравтын оронтой@@`+(isFinite(gT)?` @@(from your lines ≈|||(таны шугамуудаас ≈@@ ${gT.toFixed(1)} °C)`:" @@(no lines in 1(b))|||(1(b)-ийн шугамууд алга)@@")));m+=i;
-  const dT=isFinite(A)?A:gT;const e2=50*4.18*dT;const b=$("#c1ii").value;const ii=close(num(b),e2,0.006)&&sfIn(b,2,4);
-  L.push(li(ii,`<b>(ii)</b> q = 50.0 × 4.18 × ${isFinite(dT)?dT.toFixed(1):"ΔT"} = ${isFinite(e2)?e2.toPrecision(4):"?"} J (2–4 s.f.)`+(!ii&&close(num(b),25*4.18*dT,0.006)?" <span class='small'>@@(use the mass of the whole mixture, 50.0 g, not 25.0 g)|||(25.0 g биш, холимгийн нийт масс 50.0 g-ийг ашигла)@@</span>":"")));m+=ii;
-  const e3=NACID;const c=$("#c1iii").value;const iii=close(num(c),e3,0.006)&&sfIn(c,2,4);
-  L.push(li(iii,`<b>(iii)</b> n(H₂O) = n(HCl) = 25.0 / 1000 × 2.00 = 0.0500 mol (2–4 s.f.)`+(!iii&&close(num(c),0.0550,0.006)?" <span class='small'>@@(NaOH is in excess: the acid sets the amount of water formed)|||(NaOH илүүдэлтэй — үүсэх усны хэмжээг хүчил тодорхойлно)@@</span>":"")));m+=iii;
-  const B=isFinite(num(b))?num(b):e2,C=isFinite(num(c))?num(c):e3;const e4=B/C/1000;const v=$("#c1iv").value;const iv=$("#c1ivs").value==="−"&&close(Math.abs(num(v)),e4,0.006)&&sfIn(v,2,4);
-  L.push(li(iv,`<b>(iv)</b> ΔH = − ${isFinite(e4)?e4.toPrecision(3):"?"} @@kJ mol⁻¹ (sign −, 2–4 s.f.)|||kJ mol⁻¹ (тэмдэг −, 2–4 s.f.)@@`+($("#c1ivs").value==="+"?" <span class='small'>@@(the temperature rose → exothermic → −)|||— температур өссөн → экзотерм → −@@</span>":"")));m+=iv;
-  $("#q1fbC").innerHTML=fbBlock(L,m,4);setScore("q1c",m);};
-$("#q1checkD").onclick=()=>{const A=num($("#c1i").value);const f1=GR.fn(GR.G.L1),f2=GR.fn(GR.G.L2);const tx=tipX();const dT=isFinite(A)?A:(f1&&f2?f2(tx)-f1(tx):NaN);const e=isFinite(dT)&&dT>0?100/dT:NaN;
-  const ok=close(num($("#c1d").value),e,0.01);$("#q1fbD").innerHTML=fbBlock([li(ok,`(2 × 0.5) / ΔT × 100`+(isFinite(e)?` = 1.0 / ${dT.toFixed(1)} × 100 = ${e.toPrecision(3)} %`:" @@(ΔT from 1(c)(i) is needed)|||(1(c)(i)-ийн ΔT хэрэгтэй)@@"))],ok?1:0,1);setScore("q1d",ok?1:0);};
-$("#q1checkE").onclick=()=>{const a=$("#q1ei").value.toLowerCase(),b=$("#q1eii").value.toLowerCase();
+$("#q1checkB").onclick=()=>{const L=[];let m=0;const dT=enDT();const fx=x=>{if(!isFinite(x))return "?";const p=x.toPrecision(3);return p.includes("e")?String(+p):p;};
+  const a=$("#c1i").value,A=num(a);const i=close(A,50,0.001);
+  L.push(li(i,"<b>(i)</b> m = 25.0 + 25.0 = 50.0 g"+(!i&&close(A,25,0.001)?" <span class='small'>@@(the whole mixture is heated: 25.0 + 25.0 cm³, not 25.0 cm³)|||(бүх холимог халдаг: 25.0 cm³ биш, 25.0 + 25.0 cm³)@@</span>":"")));m+=i;
+  const M=isFinite(A)?A:50;const e2=M*4.18*dT;const b=$("#c1ii").value,B=num(b);const ii=close(B,e2,0.006)&&sfIn(b,2,4);
+  L.push(li(ii,`<b>(ii)</b> q = ${isFinite(A)?a.trim():"50.0"} × 4.18 × ${isFinite(dT)?dT.toFixed(1):"ΔT"} = ${fx(e2)} J (2–4 s.f.)`+(!isFinite(dT)?" @@<span class='small'>(ΔT from 1(a) is needed)</span>|||<span class='small'>(1(a)-ийн ΔT хэрэгтэй)</span>@@":!ii&&close(B,e2/1000,0.006)?" <span class='small'>@@(q is asked for in J, not kJ)|||(q-г kJ биш, J-ээр өгнө)@@</span>":"")));m+=ii;
+  const c=$("#c1iii").value,C=num(c);const iii=close(C,NACID,0.006)&&sfIn(c,2,4);
+  L.push(li(iii,`<b>(iii)</b> n(HCl) = 25.0 / 1000 × 2.00 = 0.0500 mol (2–4 s.f.)`+(!iii&&close(C,NACID,0.006)?" <span class='small'>@@(write it as 0.0500)|||(0.0500 гэж бич)@@</span>":"")));m+=iii;
+  const e4=isFinite(C)?C:NACID;const d=$("#c1iv").value,D=num(d);const iv=close(D,e4,0.006)&&sfIn(d,2,4);
+  L.push(li(iv,`<b>(iv)</b> @@n(H₂O) = n(HCl) =|||n(H₂O) = n(HCl) =@@ ${fx(e4)} mol`+(!iv&&close(D,0.0550,0.006)?" <span class='small'>@@(NaOH is in excess: the acid sets the amount of water formed)|||(NaOH илүүдэлтэй — үүсэх усны хэмжээг хүчил тодорхойлно)@@</span>":"")));m+=iv;
+  const QJ=isFinite(B)?B:e2,N=isFinite(D)?D:e4;const e5=QJ/N/1000;const v=$("#c1v").value,sign=$("#c1vs").value;const V=Math.abs(num(v));const okV=close(V,e5,0.006)&&sfIn(v,2,4);const vv=sign==="−"&&okV;
+  L.push(li(vv,`<b>(v)</b> ΔH = − ${fx(QJ)} ÷ ${fx(N)} ÷ 1000 = − ${fx(e5)} @@kJ mol⁻¹ (sign −, 2–4 s.f.)|||kJ mol⁻¹ (тэмдэг −, 2–4 s.f.)@@`+(sign==="+"?" <span class='small'>@@(the temperature rose → heat given out → exothermic → −)|||(температур өссөн → дулаан ялгарсан → экзотерм → −)@@</span>":sign===""&&okV?" <span class='small'>@@(the sign is missing)|||(тэмдэг алга)@@</span>":!okV&&close(V,e5*1000,0.006)?" <span class='small'>@@(divide by 1000 to give kJ)|||(kJ болгохын тулд 1000-д хуваа)@@</span>":"")));m+=vv;
+  $("#q1fbB").innerHTML=fbBlock(L,m,5);setScore("q1b",m);};
+$("#q1checkC").onclick=()=>{const dT=enDT();const e=isFinite(dT)&&dT>0?100/dT:NaN;const i=close(num($("#c1c").value),e,0.01);
+  const t=$("#q1cii").value.toLowerCase();
+  const better=/(0\.[12]\s*°?\s*c|smaller (division|graduation|interval|scale|increment)|finer (scale|division|graduation)|more precise thermometer|higher (precision|resolution)|digital thermometer|more (concentrated)|higher concentration|larger (temperature )?(rise|change|δt)|bigger (temperature )?(rise|change|δt))/.test(t);
+  const vol=/(more|larger|bigger|greater) volume/.test(t)&&!better;
+  const L=[li(i,"<b>(i)</b> (2 × 0.5) / ΔT × 100"+(isFinite(e)?` = 1.0 / ${dT.toFixed(1)} × 100 = ${e.toPrecision(3)} %`:" @@(ΔT from 1(a) is needed)|||(1(a)-ийн ΔT хэрэгтэй)@@")),
+    li(better,"<b>(ii)</b> @@A thermometer with smaller divisions (0.1 or 0.2 °C) / a digital thermometer, or more concentrated solutions (a larger ΔT).|||Илүү жижиг хуваарьтай (0.1 эсвэл 0.2 °C) / дижитал термометр, эсвэл илүү өтгөн уусмал (ΔT том болно).@@"+(vol?" <span class='small muted'>@@(larger volumes of the same solutions give the same ΔT)|||(ижил уусмалын эзэлхүүнийг ихэсгэхэд ΔT өөрчлөгдөхгүй)@@</span>":""))];
+  const m=(i?1:0)+(better?1:0);$("#q1fbC").innerHTML=fbBlock(L,m,2);setScore("q1c",m);};
+$("#q1checkD").onclick=()=>{const a=$("#q1di").value.toLowerCase(),b=$("#q1dii").value.toLowerCase();
   const I=/(all|complete|completely|fully|whole).{0,40}(acid|hcl|fa\s*1)|(acid|hcl|fa\s*1).{0,40}(all|complete|completely|fully|used up|limiting)|limiting/.test(a);
   const loss=/(heat|energy|thermal).{0,50}(lost|loss|escap|surround|transfer|absorb)|(lost|loss).{0,20}(heat|energy)/.test(b);
   const fix=/(lid|cover|insulat|lagg|polystyrene|styrofoam|two cups|double cup|second cup|another cup|cup inside)/.test(b);
   const II=loss&&fix;
   const L=[li(I,"<b>(i)</b> @@So that all the HCl reacts / HCl is the limiting reagent (moles of water = moles of HCl).|||Бүх HCl урвалд орохын тулд / HCl хязгаарлагч бодис (усны моль = HCl-ийн моль).@@"),
     li(II,"<b>(ii)</b> @@Heat is lost to the surroundings, and an improvement such as a lid or more insulation (a second cup).|||Дулаан орчиндоо алдагдана, мөн таг эсвэл нэмэлт тусгаарлалт (хоёр дахь аяга) гэх мэт сайжруулалт.@@"+(loss&&!fix?" <span class='small muted'>@@(an improvement is also needed)|||(сайжруулалт бас хэрэгтэй)@@</span>":"")+(!loss&&fix?" <span class='small muted'>@@(give the reason: heat loss)|||(шалтгааныг бич — дулааны алдагдал)@@</span>":"")),
-    `<div class="small muted">@@Model answer:|||Загвар:@@ <i>(i) So that all the hydrochloric acid reacts, so the amount of water formed is set by the acid. (ii) Heat is lost to the surroundings, so ΔT is too small. Put a lid on the cup, or stand it inside a second polystyrene cup.</i></div>`];
-  const m=(I?1:0)+(II?1:0);$("#q1fbE").innerHTML=fbBlock(L,m,2);setScore("q1e",m);};
+    `<div class="small muted">@@Model answer:|||Загвар:@@ <i>(i) So that all the hydrochloric acid reacts, so the amount of water formed is set by the acid. (ii) Heat is lost to the surroundings while the mixture warms up, so ΔT is too small. Put a lid on the cup, or stand it inside a second polystyrene cup.</i></div>`];
+  const m=(I?1:0)+(II?1:0);$("#q1fbD").innerHTML=fbBlock(L,m,2);setScore("q1d",m);};
 {
 /* =====================================================================
    WHITEBOARD
