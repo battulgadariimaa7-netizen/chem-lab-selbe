@@ -1,5 +1,6 @@
 import { LabNotebookEntry } from '../types/chemistry';
 import { MAX_SKILL_SCORE, ao3Skills, statusLabel } from './reportFiles';
+import { keyMarks } from './keyMatch';
 
 // Turns a student's report into a PDF file in the browser, so the teacher can read it as a PDF, keep it and send it
 // on. Each A4 page is drawn on a canvas with the site's own font, which covers Cyrillic, and the pages are put into
@@ -37,6 +38,7 @@ const words = {
   evaluation: { en: 'Evaluation', mn: 'Үнэлгээ' },
   whiteboard: { en: 'Whiteboard', mn: 'Самбар' },
   grade: { en: 'Teacher’s grade (AO3 skills)', mn: 'Багшийн дүгнэлт (AO3 чадвар)' },
+  keyGrade: { en: 'Teacher’s grade (check questions, answer key)', mn: 'Багшийн дүгнэлт (шалгах асуулт, хариултын түлхүүр)' },
   remarks: { en: 'Teacher remarks', mn: 'Багшийн тэмдэглэл' },
   page: { en: 'Page', mn: 'Хуудас' },
 };
@@ -220,9 +222,15 @@ const drawPages = async (report: LabNotebookEntry, lang: Lang) => {
 
   // ---- The teacher's grade, once there is one ----
   const scores = report.skillScores ?? {};
+  // A worksheet graded with the answer key shows its marks per question; the marking points themselves are not printed.
+  const key = keyMarks(scores);
   if (report.gradeScore || report.teacherRemarks || Object.keys(scores).length) {
-    heading(t(words.grade));
-    ao3Skills.forEach((skill) => paragraph(`${lang === 'en' ? skill.labelEn : skill.labelMn}: ${scores[skill.id] ?? 0} / ${MAX_SKILL_SCORE}`, 10));
+    heading(t(key.max ? words.keyGrade : words.grade));
+    if (key.max) {
+      key.perQuestion.forEach((m, i) => m.max && paragraph(`${lang === 'en' ? `Question ${i + 1}` : `${i + 1}-р асуулт`}: ${m.got} / ${m.max}`, 10));
+    } else {
+      ao3Skills.forEach((skill) => paragraph(`${lang === 'en' ? skill.labelEn : skill.labelMn}: ${scores[skill.id] ?? 0} / ${MAX_SKILL_SCORE}`, 10));
+    }
     if (report.gradeScore) paragraph(report.gradeScore, 11, ACCENT, 700);
     if (report.teacherRemarks) {
       y += 4;

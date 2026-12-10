@@ -1,11 +1,14 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Language, LabNotebookEntry } from '../types/chemistry';
 import { MAX_SKILL_SCORE, ao3Skills, downloadReport, readReportFile, statusLabel } from '../data/reportFiles';
 import { InboxReport, deleteReport, getSession, isStaff, listReports, loadPictures, onSessionChange, saveGrade, signIn, signOut } from '../data/reportServer';
 import { reportPdf, reportPdfName } from '../data/reportPdf';
+import { LessonKey, loadAnswerKey } from '../data/answerKey';
+import { enrichmentLessonOf, hasKeyTicks, studentAnswers, suggestMarks, tickId, withoutKeyTicks } from '../data/keyMatch';
 import { useStoredState } from '../hooks/useStoredState';
-import { CheckCircle2, Database, Download, FileText, LogIn, LogOut, Mail, RefreshCw, Share2, Trash2, Upload } from 'lucide-react';
+import { AnswerKeyCheck } from './AnswerKeyCheck';
+import { CheckCircle2, Database, Download, FileText, ListPlus, LogIn, LogOut, Mail, RefreshCw, Share2, Trash2, Upload } from 'lucide-react';
 
 // The PDF viewer brings in PDF.js, so it is loaded only when a report is opened as a PDF.
 const QpViewer = lazy(() => import('./QpViewer'));
@@ -79,6 +82,25 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
   const boards = selected ? (selected.whiteboardImages ?? pictures[selected.id]) : undefined;
   const waitingForPictures = !!selected?.row?.pictures.length && !boards && pictureError !== selected.id;
 
+  // ---- Enrichment worksheet reports are checked against the staff-only answer key ----
+  const [keys, setKeys] = useState<LessonKey[] | null>(null);
+  const [keyFailed, setKeyFailed] = useState(false);
+  const lessonId = selected ? enrichmentLessonOf(selected) : null;
+  const lessonKey = lessonId ? (keys?.find((k) => k.lessonId === lessonId) ?? null) : null;
+  const keyAnswers = useMemo(
+    () => (lessonKey && selected ? studentAnswers(selected.evaluations, lessonKey.answers.map((a) => a.question)) : []),
+    [lessonKey, selected?.evaluations]
+  );
+  const suggestions = useMemo(() => (lessonKey ? suggestMarks(keyAnswers, lessonKey.answers) : []), [lessonKey, keyAnswers]);
+  // Until the teacher changes a tick, the suggestion stands; after that, the ticks kept in the report do.
+  const ownTicks = hasKeyTicks(skillScores);
+  const isTicked = (q: number, p: number) => (ownTicks ? (skillScores[tickId(q, p)] ?? 0) > 0 : !!suggestions[q]?.[p]?.met);
+  const allTicks = () =>
+    Object.fromEntries((lessonKey?.answers ?? []).flatMap((item, q) => item.points.map((_, p) => [tickId(q, p), isTicked(q, p) ? 1 : 0])));
+  const ticksEdited = ownTicks && suggestions.some((points, q) => points.some((s, p) => s.met !== isTicked(q, p)));
+  const keyMax = lessonKey?.answers.reduce((sum, item) => sum + item.points.length, 0) ?? 0;
+  const keyGot = lessonKey?.answers.reduce((sum, item, q) => sum + item.points.filter((_, p) => isTicked(q, p)).length, 0) ?? 0;
+
   const unreachable = en
     ? 'The report inbox could not be reached. Check the internet and try again.'
     : 'Тайлангийн хайрцагтай холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
@@ -129,6 +151,20 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
       live = false;
     };
   }, [userId]); // load and the message text follow the language; a new language needs no new fetch
+
+  // The answer key is read once the account is known to be staff, and dropped on sign-out.
+  useEffect(() => {
+    setKeys(null);
+    setKeyFailed(false);
+    if (!staff) return;
+    let live = true;
+    loadAnswerKey()
+      .then((list) => live && setKeys(list))
+      .catch(() => live && setKeyFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [staff]);
 
   // The whiteboard pages of an inbox report are fetched when the report is opened.
   useEffect(() => {
@@ -211,11 +247,24 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
     updateSelected({ skillScores: next });
   };
 
+  const handleToggleTick = (q: number, p: number) =>
+    updateSelected({ skillScores: { ...skillScores, ...allTicks(), [tickId(q, p)]: isTicked(q, p) ? 0 : 1 } });
+  const handleResetTicks = () => updateSelected({ skillScores: withoutKeyTicks(skillScores) });
+  // The remarks go back to the student, and the key is in Mongolian, so this text is in Mongolian too.
+  const handleAddMissed = () => {
+    if (!selected || !lessonKey) return;
+    const missed = lessonKey.answers.flatMap((item, q) => item.points.filter((_, p) => !isTicked(q, p)).map((point) => `${q + 1}. ${point}`));
+    const text = missed.length ? `Хариултад дутуу санаа:\n${missed.join('\n')}` : 'Шалгах асуултуудад бүрэн хариулсан.';
+    updateSelected({ teacherRemarks: [selected.teacherRemarks?.trim(), text].filter(Boolean).join('\n\n') });
+  };
+
   const handleSaveGrade = async () => {
     if (!selected) return;
-    const gradeScore = `${total}/${maxTotal}`;
+    // A worksheet checked against the answer key is graded by its ticked marking points, the rest by the AO3 skills.
+    const gradeScore = lessonKey ? `${keyGot}/${keyMax}` : `${total}/${maxTotal}`;
+    const skillScores = lessonKey ? { ...selected.skillScores, ...allTicks() } : (selected.skillScores ?? {});
     if (selected.source === 'file') {
-      const graded: Report = { ...selected, status: 'graded', gradeScore };
+      const graded: Report = { ...selected, status: 'graded', gradeScore, skillScores };
       updateSelected(graded);
       downloadReport(plainEntry(graded));
       setMessage({
@@ -227,7 +276,7 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
     setBusy('save');
     try {
       await saveGrade(selected.id, { gradeScore, teacherRemarks: selected.teacherRemarks ?? '', skillScores });
-      updateSelected({ status: 'graded', gradeScore });
+      updateSelected({ status: 'graded', gradeScore, skillScores });
       setMessage({ ok: true, text: en ? 'Grade saved in the report inbox.' : 'Дүн тайлангийн хайрцагт хадгалагдлаа.' });
     } catch {
       setMessage({ ok: false, text: en ? 'The grade could not be saved. Check the internet and that you are signed in, then try again.' : 'Дүнг хадгалж чадсангүй. Интернэт болон нэвтэрсэн эсэхээ шалгаад дахин оролдоно уу.' });
@@ -633,32 +682,89 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
                 </div>
               )}
 
+              {lessonKey ? (
+                <AnswerKeyCheck
+                  language={language}
+                  lessonKey={lessonKey}
+                  answers={keyAnswers}
+                  suggestions={suggestions}
+                  isTicked={isTicked}
+                  onToggle={handleToggleTick}
+                  edited={ticksEdited}
+                  onReset={handleResetTicks}
+                />
+              ) : (
+                lessonId && (
+                  <p className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-900">
+                    {!staff
+                      ? en
+                        ? 'Sign in to the report inbox above to check this worksheet against the answer key.'
+                        : 'Энэ ажлын хуудсыг хариултын түлхүүртэй тулгахын тулд дээрх тайлангийн хайрцагт нэвтэрнэ үү.'
+                      : keyFailed
+                        ? en
+                          ? 'The answer key could not be read. Check the internet and open the report again.'
+                          : 'Хариултын түлхүүрийг уншиж чадсангүй. Интернэтээ шалгаад тайлангаа дахин нээнэ үү.'
+                        : !keys
+                          ? en ? 'Reading the answer key…' : 'Хариултын түлхүүрийг уншиж байна…'
+                          : en
+                            ? 'This worksheet has no answer key yet, so it is graded with the AO3 skills.'
+                            : 'Энэ ажлын хуудсанд хариултын түлхүүр хараахан алга тул AO3 чадвараар дүгнэнэ.'}
+                  </p>
+                )
+              )}
+
               <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h5 className="text-sm font-bold text-slate-900">{en ? 'Grade with the AO3 skills' : 'AO3 чадвараар дүгнэх'}</h5>
-                  <span className="text-sm font-bold text-cyan-800">
-                    {total} / {maxTotal}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  {en
-                    ? 'This 0–5 scale is a simple classroom guide, not the official Cambridge mark scheme.'
-                    : 'Энэ 0–5 оноо нь ангид хэрэглэх энгийн чиглүүлэг бөгөөд Cambridge-ийн албан ёсны үнэлгээ биш.'}
-                </p>
-                {ao3Skills.map((skill) => (
-                  <label key={skill.id} className="flex items-center justify-between gap-3 text-xs text-slate-700">
-                    <span>{en ? skill.labelEn : skill.labelMn}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={MAX_SKILL_SCORE}
-                      step={1}
-                      value={skillScores[skill.id] ?? 0}
-                      onChange={(e) => handleSetScore(skill.id, parseInt(e.target.value, 10) || 0)}
-                      className="w-16 px-2 py-1 bg-white border border-slate-300 rounded tabular-nums"
-                    />
-                  </label>
-                ))}
+                {lessonKey ? (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-sm font-bold text-slate-900">{en ? 'Grade with the answer key' : 'Хариултын түлхүүрээр дүгнэх'}</h5>
+                      <span className="text-sm font-bold text-cyan-800 tabular-nums">
+                        {keyGot} / {keyMax}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {en
+                        ? 'The grade is the number of marking points ticked above, one mark each. It covers the check questions only; write about the rest of the worksheet in the remarks.'
+                        : 'Дүн нь дээр чагталсан санааны тоо (санаа бүр 1 оноо). Зөвхөн шалгах асуултыг хамарна; ажлын хуудасны бусад хэсгийн талаар тэмдэглэлд бичнэ үү.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddMissed}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors"
+                    >
+                      <ListPlus className="w-3.5 h-3.5" />
+                      <span>{en ? 'Add the missed points to the remarks' : 'Дутуу санааг тэмдэглэлд нэмэх'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-sm font-bold text-slate-900">{en ? 'Grade with the AO3 skills' : 'AO3 чадвараар дүгнэх'}</h5>
+                      <span className="text-sm font-bold text-cyan-800">
+                        {total} / {maxTotal}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {en
+                        ? 'This 0–5 scale is a simple classroom guide, not the official Cambridge mark scheme.'
+                        : 'Энэ 0–5 оноо нь ангид хэрэглэх энгийн чиглүүлэг бөгөөд Cambridge-ийн албан ёсны үнэлгээ биш.'}
+                    </p>
+                    {ao3Skills.map((skill) => (
+                      <label key={skill.id} className="flex items-center justify-between gap-3 text-xs text-slate-700">
+                        <span>{en ? skill.labelEn : skill.labelMn}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={MAX_SKILL_SCORE}
+                          step={1}
+                          value={skillScores[skill.id] ?? 0}
+                          onChange={(e) => handleSetScore(skill.id, parseInt(e.target.value, 10) || 0)}
+                          className="w-16 px-2 py-1 bg-white border border-slate-300 rounded tabular-nums"
+                        />
+                      </label>
+                    ))}
+                  </>
+                )}
                 <label className="block text-xs text-slate-700">
                   <span className="block font-medium mb-1">{en ? 'Teacher remarks' : 'Багшийн тэмдэглэл'}</span>
                   <textarea

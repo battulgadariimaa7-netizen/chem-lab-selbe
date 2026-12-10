@@ -11,6 +11,11 @@ export interface KeyAnswer {
   answer: string;
   /** Equations or working, shown in a separate block. */
   working?: string[];
+  /**
+   * Key words for checking a student's answer, one list per marking point (match[i] belongs to points[i]). Each item
+   * is one idea, with other ways of writing it split by «|». See src/data/keyMatch.ts.
+   */
+  match?: string[][];
 }
 
 export interface LessonKey {
