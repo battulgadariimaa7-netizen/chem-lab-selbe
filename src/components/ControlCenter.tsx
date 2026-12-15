@@ -428,7 +428,7 @@ export const ControlCenter: React.FC<ControlCenterProps> = ({
             <div className="text-xs">
               <div className="font-semibold">{t.controlCenter.check3}</div>
               <div className="text-slate-500 mt-0.5">
-                {language === 'en' ? 'Passed with over 85%' : '85%-иас дээш оноо авсан'}
+                {language === 'en' ? 'Passed with 80% or more' : '80%-иас дээш оноо авсан'}
               </div>
             </div>
           </button>

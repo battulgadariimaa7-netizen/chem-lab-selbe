@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Language, PracticalExperiment, UserRole } from '../types/chemistry';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Chapter, Language, PracticalExperiment, UserRole } from '../types/chemistry';
 import { chaptersData } from '../data/chapters';
 import { getAmountLabel, getEquipmentName, getGhsName, getHazardLabel, getHazardPictograms, needsSdsCheck } from '../data/labLabels';
 import { practicalVisuals } from '../data/practicalVisuals';
@@ -7,12 +8,15 @@ import { useStoredState } from '../hooks/useStoredState';
 import { ChemText } from './ChemText';
 import { GhsPictogram } from './art/GhsPictogram';
 import { SetupArt } from './art/SetupArt';
-import { LessonEntryTest, PASS_PERCENT } from './LessonEntryTest';
+import { SafetySlidesDialog } from './SafetySlides';
+import { SkillsIntro, SkillsRating } from './ExamSkills';
+import { lessonSkillsFor } from '../data/lessonSkills';
+import { skillReport } from '../exams/examSkills';
+import { useSkillProgress } from '../hooks/useSkillProgress';
 import { pagePhotos, PagePhoto } from '../data/pagePhotos';
 import { PhotoCredit } from './PhotoCredit';
 import {
   BookOpen,
-  Search,
   CheckCircle2,
   AlertTriangle,
   Beaker,
@@ -23,8 +27,9 @@ import {
   ChevronRight,
   SlidersHorizontal,
   Download,
-  Lock,
-  Printer
+  Printer,
+  ShieldCheck,
+  Star
 } from 'lucide-react';
 
 // Practicals with a real photo; the rest use a drawn setup.
@@ -59,229 +64,166 @@ const HazardPictograms: React.FC<{ hazard: string; language: Language; size?: st
 interface PracticalLessonsProps {
   language: Language;
   role: UserRole;
-  onSendToNotebook: (experiment: PracticalExperiment) => void;
-  onTestPassed: () => void;
-  onOpenSafetyRules: () => void;
+  /** Copies the lesson into the notebook, with the student's rating of its skills when there is one. */
+  onSendToNotebook: (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }) => void;
 }
 
+type LevelKey = '' | Chapter['level'];
+
+const selectClass = 'min-w-0 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500';
+
+// The 17 practical lessons, laid out like Exam Practice: a bar at the top to choose the level and the lesson, with the
+// safety slides, the skills rating, printing and the notebook beside them. Before each lesson a student ticks the five
+// skills it teaches, and after it rates them; the rating goes into the notebook with the lesson.
 export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
   language,
   role,
   onSendToNotebook,
-  onTestPassed,
-  onOpenSafetyRules,
 }) => {
-  const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
-  const [selectedExperimentId, setSelectedExperimentId] = useState<string>('p1_1');
-  const [levelFilter, setLevelFilter] = useState<'all' | 'AS Level' | 'A Level'>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [testScores, setTestScores] = useStoredState<Record<string, number>>('chem_lab_lesson_test_scores', {});
-  // A student who has just passed stays on the test to read the explanations, until they choose to go in.
-  const [reviewingTestId, setReviewingTestId] = useState<string | null>(null);
-
-  const isTestPassed = (practicalId: string) => (testScores[practicalId] ?? -1) >= PASS_PERCENT;
+  const en = language === 'en';
   const isStudent = role === 'student';
-  const passedCount = chaptersData.flatMap((c) => c.practicals).filter((p) => isTestPassed(p.id)).length;
-  const practicalCount = chaptersData.flatMap((c) => c.practicals).length;
+  const [levelKey, setLevelKey] = useStoredState<LevelKey>('chem_lab_lesson_level', '');
+  const [practicalId, setPracticalId] = useStoredState<string>('chem_lab_lesson_practical', 'p1_1');
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const closeSafety = useCallback(() => setSafetyOpen(false), []);
 
-  const currentChapter = chaptersData.find((c) => c.id === selectedChapterId) || chaptersData[0];
-  const currentExperiment =
-    currentChapter.practicals.find((p) => p.id === selectedExperimentId) ||
-    currentChapter.practicals[0] ||
-    chaptersData[0].practicals[0];
-  const showTest = isStudent && (!isTestPassed(currentExperiment.id) || reviewingTestId === currentExperiment.id);
+  const currentChapter = chaptersData.find((c) => c.practicals.some((p) => p.id === practicalId)) || chaptersData[0];
+  const currentExperiment = currentChapter.practicals.find((p) => p.id === practicalId) || currentChapter.practicals[0];
   const setupVisual = practicalVisuals[currentExperiment.id];
   const setupPhoto = setupPhotos[currentExperiment.id];
+  const lessonLabel = en ? currentExperiment.titleEn : currentExperiment.titleMn;
 
-  const filteredChapters = chaptersData.filter((ch) => {
-    if (levelFilter !== 'all' && ch.level !== levelFilter) return false;
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    const matchesChapter =
-      ch.titleEn.toLowerCase().includes(q) ||
-      ch.titleMn.toLowerCase().includes(q) ||
-      ch.code.includes(q);
-    const matchesPracticals = ch.practicals.some(
-      (p) =>
-        p.titleEn.toLowerCase().includes(q) ||
-        p.titleMn.toLowerCase().includes(q) ||
-        p.aimEn.toLowerCase().includes(q) ||
-        p.aimMn.toLowerCase().includes(q)
-    );
-    return matchesChapter || matchesPracticals;
-  });
+  const levels: { key: Chapter['level']; en: string; mn: string }[] = [
+    { key: 'AS Level', en: 'AS Level', mn: 'AS Level' },
+    { key: 'A Level', en: 'A Level', mn: 'A Level' },
+  ];
+  const listedChapters = chaptersData.filter((c) => !levelKey || c.level === levelKey);
+  const chooseLevel = (key: LevelKey) => {
+    setLevelKey(key);
+    if (key && currentChapter.level !== key) {
+      const first = chaptersData.find((c) => c.level === key)?.practicals[0];
+      if (first) setPracticalId(first.id);
+    }
+  };
+
+  const [progress, updateSkills] = useSkillProgress('chem_lab_lesson_skills', currentExperiment.id);
+  const skillList = useMemo(() => lessonSkillsFor(currentExperiment.id), [currentExperiment.id]);
+  const showIntro = isStudent && !progress.started;
+  const ratedCount = skillList.filter((s) => progress.ratings[s.id]).length;
+  const [rating, setRating] = useState<'view' | 'notebook' | null>(null);
+  useEffect(() => setRating(null), [currentExperiment.id]);
+  useEffect(() => {
+    if (!rating) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setRating(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rating]);
+
+  const copyToNotebook = () => {
+    const report = isStudent && ratedCount > 0
+      ? { en: skillReport(skillList, progress.ratings, 'en'), mn: skillReport(skillList, progress.ratings, 'mn') }
+      : undefined;
+    onSendToNotebook(currentExperiment, report);
+  };
+  // A student rates the skills first, so the rating goes into the notebook with the lesson.
+  const handleNotebook = () => {
+    if (isStudent && ratedCount < skillList.length) setRating('notebook');
+    else copyToNotebook();
+  };
 
   return (
-    <div className="space-y-8">
-      {/* Top Banner and Filter Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs print:hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-medium uppercase tracking-wider text-cyan-700 mb-1">
-              {language === 'en' ? 'Cambridge 9701 Syllabus Practicals' : 'Cambridge 9701 Хөтөлбөрийн туршилтууд'}
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-              {language === 'en' ? '17 Practical Chapters' : 'Туршилтын 17 үндсэн бүлэг'}
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              {language === 'en'
-                ? 'Written for the Cambridge 9701 syllabus. Every lesson follows the same 11-step method.'
-                : 'Cambridge 9701 хөтөлбөрт зориулж бичсэн. Хичээл бүр ижил 11 алхамт аргачлалаар явагдана.'}
-            </p>
-            <p className="text-xs text-cyan-800 mt-2 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>
-                {language === 'en'
-                  ? `Pre-practical tests passed: ${passedCount} of ${practicalCount}`
-                  : `Туршилтын өмнөх тестэд тэнцсэн: ${practicalCount}-с ${passedCount}`}
-              </span>
-            </p>
-          </div>
-
-          {/* Level Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start md:self-auto">
-            <button
-              onClick={() => setLevelFilter('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                levelFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {language === 'en' ? 'All (17 Chapters)' : 'Бүх 17 бүлэг'}
-            </button>
-            <button
-              onClick={() => setLevelFilter('AS Level')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                levelFilter === 'AS Level'
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {language === 'en' ? 'AS Level (Ch 01–10)' : 'AS Level (01–10)'}
-            </button>
-            <button
-              onClick={() => setLevelFilter('A Level')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                levelFilter === 'A Level'
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {language === 'en' ? 'A2 Level (Ch 11–17)' : 'A2 Level (11–17)'}
-            </button>
-          </div>
+    <div className="min-h-[calc(100dvh-4rem)] lg:min-h-dvh flex flex-col">
+      <div className="md:sticky md:top-16 lg:top-0 z-30 min-h-12 px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-white border-b border-slate-200 print:hidden">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <label htmlFor="lesson-level" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
+            {en ? 'Level' : 'Түвшин'}
+          </label>
+          <select id="lesson-level" value={levelKey} onChange={(event) => chooseLevel(event.target.value as LevelKey)} className={`${selectClass} max-w-[16rem]`}>
+            <option value="">{`${en ? 'All levels' : 'Бүх түвшин'} (${chaptersData.length})`}</option>
+            {levels.map((level) => (
+              <option key={level.key} value={level.key}>{`${level[language]} (${chaptersData.filter((c) => c.level === level.key).length})`}</option>
+            ))}
+          </select>
         </div>
-
-        {/* Search Input */}
-        <div className="mt-4 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
-          </div>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              language === 'en'
-                ? 'Filter chapters by topic (e.g. Enthalpy, Titration, Kinetics, Redox)...'
-                : 'Туршилтын сэдвээр хайх (жишээ: Энтальпи, Титрлэлт, Кинетик)...'
-            }
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition-all"
-          />
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <label htmlFor="lesson-practical" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
+            {en ? 'Practical' : 'Туршилт'}
+          </label>
+          <select id="lesson-practical" value={currentExperiment.id} onChange={(event) => setPracticalId(event.target.value)} className={`${selectClass} max-w-xs`}>
+            {levels.filter((level) => listedChapters.some((c) => c.level === level.key)).map((level) => (
+              <optgroup key={level.key} label={level[language]}>
+                {listedChapters.filter((c) => c.level === level.key).flatMap((c) =>
+                  c.practicals.map((p) => <option key={p.id} value={p.id}>{en ? p.titleEn : p.titleMn}</option>),
+                )}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+        <span className="hidden xl:inline text-xs text-slate-500 truncate">
+          {en ? `${listedChapters.length} practicals, each in the same 11 steps` : `${listedChapters.length} туршилт, бүгд ижил 11 алхамтай`}
+        </span>
+        <div className="sm:ml-auto flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSafetyOpen(true)}
+          aria-haspopup="dialog"
+          title={en ? 'The lab safety rules.' : 'Лабораторийн аюулгүй ажиллагааны дүрэм.'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition-colors whitespace-nowrap"
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>{en ? 'Lab safety' : 'Аюулгүй ажиллагаа'}</span>
+        </button>
+        {!showIntro && (
+          <button
+            type="button"
+            onClick={() => setRating('view')}
+            aria-haspopup="dialog"
+            title={en ? 'After the experiment: rate how well you can do each skill it teaches.' : 'Туршилтын дараа: туршилтын чадвар бүрийг хэр эзэмшсэнээ үнэлнэ.'}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-white text-amber-900 hover:bg-amber-50 transition-colors whitespace-nowrap"
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>{en ? 'Rate my skills' : 'Чадвараа дүгнэх'}</span>
+            <span className="tabular-nums text-[11px] font-medium text-amber-700">{ratedCount}/{skillList.length}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={showIntro}
+          onClick={() => window.print()}
+          title={en ? 'Print the worksheet of this lesson, or save it as a PDF.' : 'Энэ хичээлийн ажлын хуудсыг хэвлэх эсвэл PDF болгож хадгална.'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+        >
+          <Printer className="w-3.5 h-3.5" />
+          <span>{en ? 'Print worksheet / PDF' : 'Ажлын хуудас хэвлэх / PDF'}</span>
+        </button>
+        <button
+          type="button"
+          disabled={showIntro}
+          onClick={handleNotebook}
+          title={en ? 'Copy this lesson, with your skills rating, into the Digital Lab Notebook to write your report.' : 'Энэ хичээлийг чадварын үнэлгээтэй нь Цахим дэвтэрт хуулж, тайлангаа бичнэ.'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+        >
+          <FileEdit className="w-3.5 h-3.5" />
+          <span>{en ? 'Copy into Lab Notebook' : 'Цахим дэвтэрт хуулах'}</span>
+        </button>
         </div>
       </div>
-
-      {/* Main Two-Column Console Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
-        {/* Left Column: Chapters Navigation List (4 cols) */}
-        <div className="lg:col-span-4 space-y-2 max-h-[820px] overflow-y-auto pr-1 print:hidden">
-          {filteredChapters.map((chapter) => {
-            const isSelected = chapter.id === selectedChapterId;
-            return (
-              <div
-                key={chapter.id}
-                className={`rounded-lg border transition-all ${
-                  isSelected
-                    ? 'bg-white border-cyan-600 shadow-xs ring-1 ring-cyan-600'
-                    : 'bg-white border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                <button
-                  onClick={() => {
-                    setSelectedChapterId(chapter.id);
-                    if (chapter.practicals.length > 0) {
-                      setSelectedExperimentId(chapter.practicals[0].id);
-                    }
-                  }}
-                  className="w-full p-3.5 text-left flex items-start gap-3"
-                >
-                  <span
-                    className={`text-xs font-bold px-1.5 py-0.5 rounded ${
-                      isSelected
-                        ? 'bg-cyan-100 text-cyan-900'
-                        : 'bg-slate-100 text-slate-700'
-                    }`}
-                  >
-                    {chapter.code}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1 text-[11px] text-slate-400">
-                      <span>{chapter.level}</span>
-                      <span className="flex items-center gap-1">
-                        {chapter.practicals.some((p) => isTestPassed(p.id)) ? (
-                          <CheckCircle2
-                            className="w-3.5 h-3.5 text-emerald-600"
-                            aria-label={language === 'en' ? 'Test passed' : 'Тестэд тэнцсэн'}
-                          />
-                        ) : isStudent && (
-                          <Lock
-                            className="w-3.5 h-3.5 text-slate-400"
-                            aria-label={language === 'en' ? 'Opens after the test' : 'Тестийн дараа нээгдэнэ'}
-                          />
-                        )}
-                        {chapter.practicals.length} {language === 'en' ? 'practical' : 'туршилт'}
-                      </span>
-                    </div>
-                    <div className="text-xs font-bold text-slate-900 truncate mt-0.5">
-                      {language === 'en' ? chapter.titleEn : chapter.titleMn}
-                    </div>
-                  </div>
-                </button>
-
-                {/* Practicals sub-list */}
-                {isSelected && (
-                  <div className="border-t border-slate-100 px-3 py-2 bg-slate-50/50 space-y-1">
-                    {chapter.practicals.map((prac) => {
-                      const isPracSelected = prac.id === selectedExperimentId;
-                      return (
-                        <button
-                          key={prac.id}
-                          onClick={() => setSelectedExperimentId(prac.id)}
-                          className={`w-full text-left p-2 rounded-md text-xs transition-colors flex items-center justify-between ${
-                            isPracSelected
-                              ? 'bg-cyan-700 text-white font-medium'
-                              : 'text-slate-700 hover:bg-slate-200/60'
-                          }`}
-                        >
-                          <span className="truncate">
-                            {language === 'en' ? prac.titleEn : prac.titleMn}
-                          </span>
-                          <span className="text-[10px] ml-2 opacity-80 shrink-0">
-                            {prac.paper}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {showIntro ? (
+        <div key={`skills-${currentExperiment.id}`} className="flex-1 bg-slate-50">
+          <SkillsIntro
+            language={language}
+            paperLabel={lessonLabel}
+            skills={skillList}
+            progress={progress}
+            onRead={(id, read) => updateSkills((p) => ({ ...p, read: read ? [...new Set([...p.read, id])] : p.read.filter((r) => r !== id) }))}
+            onStart={() => updateSkills((p) => ({ ...p, started: true }))}
+          />
         </div>
-
-        {/* Right Column: Deep-Dive 11-Step Practical Guide (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6 print:border-0 print:shadow-none print:p-0">
+      ) : (
+      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print:p-0 print:max-w-none">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6 print:border-0 print:shadow-none print:p-0">
           {/* Name line that only appears on the printed worksheet */}
           <div className="hidden print:flex items-center justify-between gap-6 text-xs text-slate-800">
             <span>{language === 'en' ? 'Student name' : 'Сурагчийн нэр'}: ______________________________</span>
@@ -290,61 +232,18 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
 
           {/* Practical Title Header */}
           <div className="border-b border-slate-200 pb-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2 text-xs text-cyan-700 uppercase">
-                <span>{language === 'en' ? 'Chapter' : 'Бүлэг'} {currentChapter.code}</span>
-                <span aria-hidden="true">·</span>
-                <span>{currentExperiment.level} Level</span>
-                <span aria-hidden="true">·</span>
-                <span>{currentExperiment.paper}</span>
-              </div>
-
-              {!showTest && (
-                <div className="flex flex-wrap items-center gap-2 print:hidden">
-                  <button
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-200"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>{language === 'en' ? 'Print worksheet / PDF' : 'Ажлын хуудас хэвлэх / PDF'}</span>
-                  </button>
-
-                  {/* Send to Lab Notebook Button */}
-                  <button
-                    onClick={() => onSendToNotebook(currentExperiment)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-xs"
-                  >
-                    <FileEdit className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>
-                      {language === 'en' ? 'Copy into Digital Lab Notebook' : 'Цахим дэвтэрт хуулах'}
-                    </span>
-                  </button>
-                </div>
-              )}
+            <div className="flex items-center gap-2 mb-2 text-xs text-cyan-700 uppercase">
+              <span>{language === 'en' ? 'Chapter' : 'Бүлэг'} {currentChapter.code}</span>
+              <span aria-hidden="true">·</span>
+              <span>{currentExperiment.level} Level</span>
+              <span aria-hidden="true">·</span>
+              <span>{currentExperiment.paper}</span>
             </div>
-
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               {language === 'en' ? currentExperiment.titleEn : currentExperiment.titleMn}
             </h2>
           </div>
 
-          {showTest ? (
-            <LessonEntryTest
-              key={currentExperiment.id}
-              language={language}
-              practicalId={currentExperiment.id}
-              onFinished={(percent) => {
-                setTestScores((prev) => ({ ...prev, [currentExperiment.id]: Math.max(percent, prev[currentExperiment.id] ?? 0) }));
-                if (percent >= PASS_PERCENT) {
-                  setReviewingTestId(currentExperiment.id);
-                  onTestPassed();
-                }
-              }}
-              onEnterLesson={() => setReviewingTestId(null)}
-              onOpenSafetyRules={onOpenSafetyRules}
-            />
-          ) : (
-          <>
             {/* Practical Visual Showcase Banner */}
             <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 text-white p-4 sm:p-6 flex flex-col md:flex-row print:flex-row items-center gap-5">
               <div className="w-full md:w-3/5 print:w-3/5 space-y-2">
@@ -589,10 +488,26 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
                 {language === 'en' ? 'Teacher approval (signature)' : 'Багшийн зөвшөөрөл (гарын үсэг)'}: ______________________________
               </p>
             </div>
-          </>
-          )}
         </div>
       </div>
+      )}
+      {safetyOpen && <SafetySlidesDialog language={language} onClose={closeSafety} />}
+      {rating &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-900/50 print:hidden" onClick={() => setRating(null)}>
+            <SkillsRating
+              language={language}
+              paperLabel={lessonLabel}
+              skills={skillList}
+              ratings={progress.ratings}
+              onRate={(id, value) => updateSkills((p) => ({ ...p, ratings: { ...p.ratings, [id]: value } }))}
+              onClose={() => setRating(null)}
+              onSubmit={rating === 'notebook' ? () => { setRating(null); copyToNotebook(); } : undefined}
+              submitLabel={{ en: 'Go on to the Lab Notebook', mn: 'Үргэлжлүүлж дэвтэрт хуулах' }}
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

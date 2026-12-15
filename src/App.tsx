@@ -16,9 +16,11 @@ import { ResultsAnalysisStudio } from './components/ResultsAnalysisStudio';
 import { DigitalLabNotebook } from './components/DigitalLabNotebook';
 import { TeacherLabDashboard } from './components/TeacherLabDashboard';
 import { EmergencyModal } from './components/EmergencyModal';
+import { SafetyEntry } from './components/SafetyEntry';
 
 const LANGUAGE_KEY = 'chem_lab_language';
 const PRE_LAB_CHECKS_KEY = 'chem_lab_pre_lab_checks';
+const SAFETY_PASSED_KEY = 'chem_lab_safety_passed';
 
 const defaultPreLabChecks = {
   rulesReviewed: false,
@@ -32,6 +34,16 @@ const loadLanguage = (): Language => {
     return localStorage.getItem(LANGUAGE_KEY) === 'mn' ? 'mn' : 'en';
   } catch {
     return 'en';
+  }
+};
+
+// A student reads the lab safety slides and passes their questions the first time they open the site in a browser;
+// the date they passed is kept, so the site opens straight away after that.
+const safetyPassedBefore = () => {
+  try {
+    return !!localStorage.getItem(SAFETY_PASSED_KEY);
+  } catch {
+    return false;
   }
 };
 
@@ -51,6 +63,21 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
   const [prepJobs, setPrepJobs] = useStoredState<PrepJob[]>('chem_lab_prep_jobs', []);
   const [examVisited, setExamVisited] = useState(false);
+  const [safetyPassed, setSafetyPassed] = useState(safetyPassedBefore);
+  // Until then a student sees the safety step on the home page, whichever page they choose; staff never do.
+  const safetyFirst = role === 'student' && !safetyPassed;
+  const passSafety = () => {
+    try {
+      localStorage.setItem(SAFETY_PASSED_KEY, new Date().toISOString());
+    } catch {
+      // Without storage the pass lasts until the page is reloaded.
+    }
+    setSafetyPassed(true);
+    // The home page's safety test is the one test before the practicals, so it ticks the pre-lab check.
+    setPreLabChecks((prev) => ({ ...prev, quizCleared: true }));
+    setCurrentTab('dashboard');
+    window.scrollTo(0, 0);
+  };
 
   // Pre-lab authorization checklist state
   const [preLabChecks, setPreLabChecks] = useState(loadPreLabChecks);
@@ -96,25 +123,24 @@ export default function App() {
     }));
   };
 
-  const handleClearQuiz = () => {
-    setPreLabChecks((prev) => ({
-      ...prev,
-      quizCleared: true,
-    }));
-  };
-
   const handleOpenEmergency = (protocolId?: string) => {
     setEmergencyProtocolId(protocolId);
     setEmergencyModalOpen(true);
   };
 
-  const handleSendToNotebook = (experiment: PracticalExperiment) => {
-    setPreloadedExperiment(experiment);
+  const handleSendToNotebook = (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }) => {
+    // The student's rating of the lesson's skills goes under the evaluation, for the teacher to see with the report.
+    setPreloadedExperiment(
+      skillRating
+        ? { ...experiment, evaluationEn: [...experiment.evaluationEn, '', skillRating.en], evaluationMn: [...experiment.evaluationMn, '', skillRating.mn] }
+        : experiment,
+    );
     setCurrentTab('notebook');
   };
 
-  // The exam paper and the enrichment worksheet fill the screen under the navigation, so they have no page margins or footer.
-  const isFullScreenTab = currentTab === 'exam_practice' || currentTab === 'enrichment';
+  // The exam paper, the practical lessons and the enrichment worksheet fill the screen under the navigation, so they have
+  // no page margins or footer.
+  const isFullScreenTab = !safetyFirst && (currentTab === 'exam_practice' || currentTab === 'lessons' || currentTab === 'enrichment');
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans lg:pl-60 print:pl-0">
@@ -130,72 +156,76 @@ export default function App() {
       />
 
       {/* Hero Banner only shown on Dashboard view */}
-      {currentTab === 'dashboard' && (
+      {currentTab === 'dashboard' && !safetyFirst && (
         <HeroBanner language={language} onNavigate={setCurrentTab} />
       )}
 
       {/* Main Workspace Stage */}
-      <main className={isFullScreenTab ? 'flex-1' : 'flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8'}>
-        {currentTab === 'dashboard' && (
-          <ControlCenter
-            language={language}
-            onNavigate={setCurrentTab}
-            preLabChecks={preLabChecks}
-            onTogglePreLabCheck={handleTogglePreLabCheck}
-            onOpenEmergencyModal={handleOpenEmergency}
-          />
-        )}
+      <main className={isFullScreenTab ? 'flex-1' : safetyFirst ? 'flex-1 w-full py-4 sm:py-6' : 'flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8'}>
+        {safetyFirst ? (
+          <SafetyEntry language={language} onPassed={passSafety} />
+        ) : (
+          <>
+            {currentTab === 'dashboard' && (
+              <ControlCenter
+                language={language}
+                onNavigate={setCurrentTab}
+                preLabChecks={preLabChecks}
+                onTogglePreLabCheck={handleTogglePreLabCheck}
+                onOpenEmergencyModal={handleOpenEmergency}
+              />
+            )}
 
-        {currentTab === 'safety_hub' && (
-          <SafetyHub language={language} />
-        )}
+            {currentTab === 'safety_hub' && (
+              <SafetyHub language={language} />
+            )}
 
-        {currentTab === 'lessons' && (
-          <PracticalLessons
-            language={language}
-            role={role}
-            onSendToNotebook={handleSendToNotebook}
-            onTestPassed={handleClearQuiz}
-            onOpenSafetyRules={() => setCurrentTab('safety_hub')}
-          />
-        )}
+            {currentTab === 'lessons' && (
+              <PracticalLessons
+                language={language}
+                role={role}
+                onSendToNotebook={handleSendToNotebook}
+              />
+            )}
 
-        {/* Stays open once visited, so a titration in progress survives a look at another page. */}
-        {examVisited && (
-          <div hidden={currentTab !== 'exam_practice'}>
-            <ExamPractice language={language} role={role} />
-          </div>
-        )}
+            {/* Stays open once visited, so a titration in progress survives a look at another page. */}
+            {examVisited && (
+              <div hidden={currentTab !== 'exam_practice'}>
+                <ExamPractice language={language} role={role} />
+              </div>
+            )}
 
-        {currentTab === 'enrichment' && <EnrichmentLessons language={language} />}
+            {currentTab === 'enrichment' && <EnrichmentLessons language={language} />}
 
-        {currentTab === 'apparatus' && (
-          <GlasswareCatalog language={language} />
-        )}
+            {currentTab === 'apparatus' && (
+              <GlasswareCatalog language={language} />
+            )}
 
-        {currentTab === 'chemicals' && (
-          <ChemicalSafetyDb language={language} />
-        )}
+            {currentTab === 'chemicals' && (
+              <ChemicalSafetyDb language={language} />
+            )}
 
-        {currentTab === 'results' && (
-          <ResultsAnalysisStudio language={language} />
-        )}
+            {currentTab === 'results' && (
+              <ResultsAnalysisStudio language={language} />
+            )}
 
-        {currentTab === 'notebook' && (
-          <DigitalLabNotebook
-            language={language}
-            preloadedExperiment={preloadedExperiment}
-            onPreloadUsed={() => setPreloadedExperiment(null)}
-          />
-        )}
+            {currentTab === 'notebook' && (
+              <DigitalLabNotebook
+                language={language}
+                preloadedExperiment={preloadedExperiment}
+                onPreloadUsed={() => setPreloadedExperiment(null)}
+              />
+            )}
 
-        {currentTab === 'management' && (
-          <TeacherLabDashboard
-            language={language}
-            role={role}
-            prepJobs={prepJobs}
-            onChangePrepJobs={setPrepJobs}
-          />
+            {currentTab === 'management' && (
+              <TeacherLabDashboard
+                language={language}
+                role={role}
+                prepJobs={prepJobs}
+                onChangePrepJobs={setPrepJobs}
+              />
+            )}
+          </>
         )}
       </main>
 

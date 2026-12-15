@@ -1,104 +1,115 @@
-// The skills a student learns in an Exam Practice task. They are shown as a checklist before the experiment
-// and rated by the student after it; the ratings go to the teacher with the report. Each paper's list is made
-// from the topics of its questions (examTopics.ts), so a new paper gets its list as soon as its topics are set.
+// The five skills a student learns in an Exam Practice task, in the order the experiment goes: the aim, measuring,
+// the observations, working out the results and the conclusion. The practical lessons use the same five
+// (data/lessonSkills.ts). They are shown as a checklist before the
+// experiment and rated by the student after it; the ratings go to the teacher with the report. Each paper's
+// wording comes from the topics of its questions (examTopics.ts), so a new paper gets its list once its topics are set.
 import { Language } from '../types/chemistry';
 import { TopicKey, topicsOf } from './examTopics';
 
 export interface ExamSkill {
-  id: string;
+  id: 'aim' | 'measure' | 'observe' | 'results' | 'conclude';
   en: string;
   mn: string;
 }
 
-const skill = (id: string, en: string, mn: string): ExamSkill => ({ id, en, mn });
+export type Phrase = { en: string; mn: string };
 
-const SAFETY = skill('safety', 'Work safely: lab coat and goggles on, following the lab safety rules', 'Халаад, нүдний шилтэй, аюулгүй ажиллагааны дүрмийг мөрдөж ажиллах');
-const RECORD = skill('record', 'Record results in a table with headings and units (e.g. temperature / °C), to the right precision', 'Үр дүнг хүснэгтэд гарчиг, нэгжтэй (жишээ нь temperature / °C), зөв нарийвчлалтай бичих');
-const ERROR = skill('error', 'Work out a percentage error and say how the method could be improved', 'Хувийн алдааг тооцож, аргачлалыг хэрхэн сайжруулахыг санал болгох');
-
-const BURETTE = skill('burette', 'Fill and read a burette to 0.05 cm³ and use a pipette correctly', 'Бюреткийг дүүргэж 0.05 cm³ хүртэл унших, пипеткийг зөв хэрэглэх');
-const CONCORDANT = skill('concordant', 'Repeat the titration until two titres agree within 0.10 cm³, and average them', 'Хоёр титр 0.10 cm³ дотор тохиртол давтаж, дунджийг авах');
-const THERMOMETER = skill('thermometer', 'Read a thermometer to 0.5 °C', 'Термометрийг 0.5 °C хүртэл унших');
-const WEIGH = skill('weigh', 'Weigh to 0.01 g and work out a change in mass', 'Жинлүүрээр 0.01 g хүртэл жинлэж, массын өөрчлөлтийг тооцох');
-
-const byTopic: Record<TopicKey, ExamSkill[]> = {
-  acidbase: [
-    BURETTE,
-    CONCORDANT,
-    skill('indicator', 'See the colour change of the indicator at the end point', 'Төгсгөлийн цэгт индикаторын өнгөний өөрчлөлтийг таних'),
-    skill('titrecalc', 'Work out moles and concentration from a titre', 'Титрээс моль, концентрацийг тооцоолох'),
-  ],
-  redox: [
-    BURETTE,
-    CONCORDANT,
-    skill('redoxend', 'See the end point of a KMnO₄ or iodine–thiosulfate titration by its colour', 'KMnO₄ эсвэл иод–тиосульфатын титрлэлтийн төгсгөлийн цэгийг өнгөөр нь таних'),
-    skill('redoxcalc', 'Use the mole ratio of a redox equation in a calculation', 'Исэлдэн ангижрах урвалын моль харьцааг тооцоонд ашиглах'),
-  ],
-  thermometric: [
-    THERMOMETER,
-    skill('thermotitr', 'Record the highest temperature after each addition and find the end point where two lines cross', 'Нэмэлт бүрийн дараах хамгийн их температурыг бичиж, хоёр шулууны огтлолцлоос эквивалент цэгийг олох'),
-  ],
-  enthalpy: [
-    THERMOMETER,
-    skill('deltat', 'Find the temperature change ΔT from the readings', 'Заалтаас температурын өөрчлөлт ΔT-г олох'),
-    skill('enthalpycalc', 'Calculate q = m × c × ΔT and ΔH with its sign', 'q = m × c × ΔT ба ΔH-ийг тэмдэгтэй нь тооцоолох'),
-    skill('heatloss', 'Explain heat loss as a source of error and suggest how to reduce it', 'Дулааны алдагдлыг алдааны эх үүсвэр гэж тайлбарлаж, багасгах арга санал болгох'),
-  ],
-  rate: [
-    skill('timing', 'Time a reaction with a stopwatch and express the rate as 1/t', 'Урвалын хугацааг секундомероор хэмжиж, хурдыг 1/t-ээр илэрхийлэх'),
-    skill('ratefactor', 'Conclude from the results how concentration or temperature changes the rate', 'Концентраци эсвэл температур хурдад хэрхэн нөлөөлөхийг үр дүнгээс дүгнэх'),
-  ],
-  gas: [
-    skill('gascollect', 'Collect a gas over water in a measuring cylinder and read its volume to 1 cm³', 'Хийг усан дор хэмжээст цилиндрт цуглуулж, эзлэхүүнийг 1 cm³ хүртэл унших'),
-    skill('gascalc', 'Work out the moles of a gas from its volume (24.0 dm³ mol⁻¹)', 'Хийн эзлэхүүнээс моль тооцоолох (24.0 dm³ mol⁻¹)'),
-  ],
-  mass: [
-    WEIGH,
-    skill('constantmass', 'Heat to constant mass to make sure the reaction is complete', 'Тогтмол масс хүртэл халааж, урвал бүрэн явагдсаныг шалгах'),
-  ],
-  water: [
-    WEIGH,
-    skill('findx', 'Find x in a hydrated salt from the mole ratio of salt to water', 'Давс ба усны моль харьцаагаар талстын усны x-ийг олох'),
-  ],
-  standard: [
-    skill('standard', 'Make up a standard solution in a volumetric flask and dilute it (c₁V₁ = c₂V₂)', 'Хэмжээст колбонд стандарт уусмал бэлтгэж, шингэлэх (c₁V₁ = c₂V₂)'),
-  ],
-  graph: [
-    skill('axes', 'Draw a graph with labelled axes, units and a good scale', 'Тэнхлэгийг нэр, нэгжтэй, хуваарийг зөв сонгож график зурах'),
-    skill('bestfit', 'Draw a line of best fit and read a value or gradient from it', 'Хамгийн тохирох шугам татаж, түүнээс утга эсвэл налууг унших'),
-  ],
-  qa: [
-    skill('qatests', 'Carry out tests for ions and record precipitates, colours and gases in the right words', 'Ионы сорилыг хийж, тунадас, өнгө, хийг зөв нэр томьёогоор бичих'),
-    skill('qaconclude', 'Identify the cations and anions from the observations', 'Ажиглалтаас катион, анионыг тодорхойлох'),
-  ],
-  organic: [
-    skill('organic', 'Identify a functional group from tests in a test tube', 'Хуруу шилэнд хийсэн сорилоор функциональ бүлгийг таних'),
-  ],
-  planning: [
-    skill('planning', 'Plan a sequence of tests that tells unknown substances apart', 'Үл мэдэгдэх бодисуудыг ялгах сорилын дарааллыг төлөвлөх'),
-  ],
+/** The first words of each of the five skills; a skill adds its details after a colon. */
+export const skillHeads = {
+  aim: { en: 'Understand the aim and do the experiment to it', mn: 'Зорилгоо ойлгож, туршилтыг зорилгын дагуу хийх' },
+  measure: { en: 'Measure precisely', mn: 'Нарийвчлалтай хэмжих' },
+  test: { en: 'Do the tests correctly', mn: 'Сорилыг зөв хийх' },
+  observe: { en: 'Write the observations fully and clearly', mn: 'Ажиглалтын хэсгийг бүрэн, тодорхой бичих' },
+  results: { en: 'Work out the results', mn: 'Үр дүнг боловсруулах' },
+  conclude: { en: 'Conclude', mn: 'Дүгнэлт гаргах' },
 };
 
-/** Topics with measurements, where a percentage error belongs. */
-const measured: TopicKey[] = ['acidbase', 'redox', 'thermometric', 'enthalpy', 'rate', 'gas', 'mass', 'water', 'standard'];
+/** A skill line: its head, then its details after a colon. */
+export const skillLine = (head: Phrase, detail: Phrase): Phrase => ({ en: `${head.en}: ${detail.en}`, mn: `${head.mn}: ${detail.mn}` });
 
-export interface SkillGroup {
-  /** The question the skills belong to, or null for the skills of the whole task. */
-  question: number | null;
-  skills: ExamSkill[];
-}
+/** What is measured, and how precisely, in each kind of experiment. */
+const measuring: Partial<Record<TopicKey, Phrase>> = {
+  acidbase: { en: 'burette to 0.05 cm³', mn: 'бюретк 0.05 cm³ хүртэл' },
+  redox: { en: 'burette to 0.05 cm³', mn: 'бюретк 0.05 cm³ хүртэл' },
+  thermometric: { en: 'temperature to 0.5 °C', mn: 'температур 0.5 °C хүртэл' },
+  enthalpy: { en: 'temperature to 0.5 °C', mn: 'температур 0.5 °C хүртэл' },
+  mass: { en: 'mass to 0.01 g', mn: 'масс 0.01 g хүртэл' },
+  water: { en: 'mass to 0.01 g', mn: 'масс 0.01 g хүртэл' },
+  gas: { en: 'gas volume to 1 cm³', mn: 'хийн эзлэхүүн 1 cm³ хүртэл' },
+  rate: { en: 'time with a stopwatch', mn: 'хугацаа секундомероор' },
+};
 
-/** A paper's skills: those of the whole task first, then each question's new ones. A skill is listed once. */
-export const skillsFor = (paperId: string): SkillGroup[] => {
-  const questions = topicsOf(paperId);
-  const common = [SAFETY, RECORD, ...(questions.flat().some((t) => measured.includes(t)) ? [ERROR] : [])];
-  const listed = new Set(common.map((s) => s.id));
-  const groups: SkillGroup[] = [{ question: null, skills: common }];
-  questions.forEach((keys, i) => {
-    const fresh = keys.flatMap((key) => byTopic[key]).filter((s) => !listed.has(s.id) && listed.add(s.id));
-    if (fresh.length) groups.push({ question: i + 1, skills: fresh });
-  });
-  return groups;
+/** What is worked out from the results. */
+const working: Partial<Record<TopicKey, Phrase>> = {
+  acidbase: { en: 'concentration from the titre', mn: 'титрээс концентраци' },
+  redox: { en: 'moles from the mole ratio', mn: 'моль харьцаагаар тооцоо' },
+  thermometric: { en: 'the end point from a graph', mn: 'графикаас эквивалент цэг' },
+  enthalpy: { en: 'q = mcΔT and ΔH', mn: 'q = mcΔT ба ΔH' },
+  rate: { en: 'the rate (1/t)', mn: 'хурд (1/t)' },
+  gas: { en: 'moles of gas', mn: 'хийн моль' },
+  mass: { en: 'moles from the change in mass', mn: 'массын өөрчлөлтөөс моль' },
+  water: { en: 'x in the hydrated salt', mn: 'талстын усны x' },
+  standard: { en: 'dilution (c₁V₁ = c₂V₂)', mn: 'шингэлэлт (c₁V₁ = c₂V₂)' },
+  graph: { en: 'a graph', mn: 'график' },
+};
+
+/** What is concluded at the end. */
+const concluding: Partial<Record<TopicKey, Phrase>> = {
+  qa: { en: 'identify the ions', mn: 'ионыг тодорхойлох' },
+  organic: { en: 'name the functional group', mn: 'функциональ бүлгийг таних' },
+  planning: { en: 'plan the tests', mn: 'сорил төлөвлөх' },
+};
+
+const QUANTITATIVE: TopicKey[] = ['acidbase', 'redox', 'thermometric', 'enthalpy', 'rate', 'gas', 'mass', 'water', 'standard'];
+const TESTS: TopicKey[] = ['qa', 'organic'];
+/** At most this many details after a skill's colon, so each line stays short. */
+const MOST = 3;
+
+/** The phrases of a paper's topics, in question order, each said once. */
+const phrasesOf = (keys: TopicKey[], table: Partial<Record<TopicKey, Phrase>>) => {
+  const out: Phrase[] = [];
+  for (const key of keys) {
+    const phrase = table[key];
+    if (phrase && !out.some((p) => p.en === phrase.en)) out.push(phrase);
+  }
+  return out;
+};
+
+const withDetails = (head: Phrase, details: Phrase[], fallback: Phrase): Phrase => {
+  const shown = details.slice(0, MOST);
+  return shown.length
+    ? { en: `${head.en}: ${shown.map((d) => d.en).join(', ')}`, mn: `${head.mn}: ${shown.map((d) => d.mn).join(', ')}` }
+    : fallback;
+};
+
+/** A paper's five skills, in the order of the experiment. */
+export const skillsFor = (paperId: string): ExamSkill[] => {
+  let keys = topicsOf(paperId).flat();
+  // The end point of a thermometric titration is read from its graph, so the graph is not said twice.
+  if (keys.includes('thermometric')) keys = keys.filter((k) => k !== 'graph');
+  const quantitative = keys.some((k) => QUANTITATIVE.includes(k));
+  const tests = keys.some((k) => TESTS.includes(k));
+
+  const conclusions: Phrase[] = [];
+  if (quantitative)
+    conclusions.push(keys.includes('enthalpy') ? { en: 'evaluate the heat loss', mn: 'дулааны алдагдлыг үнэлэх' } : { en: 'evaluate the errors', mn: 'алдааг үнэлэх' });
+  conclusions.push(...phrasesOf(keys, concluding));
+
+  return [
+    { id: 'aim', ...skillHeads.aim },
+    { id: 'measure', ...withDetails(skillHeads.measure, phrasesOf(keys, measuring), { en: 'Measure precisely', mn: 'Хэмжилтийг нарийвчлалтай хийх' }) },
+    {
+      id: 'observe',
+      ...skillLine(
+        skillHeads.observe,
+        tests
+          ? { en: 'a table with units, and the colours, precipitates and gases', mn: 'хүснэгтэд нэгжтэй, сорилын өнгө, тунадас, хий' }
+          : { en: 'a table with headings and units', mn: 'хүснэгтэд гарчиг, нэгжтэй' },
+      ),
+    },
+    { id: 'results', ...withDetails(skillHeads.results, phrasesOf(keys, working), { en: 'Work out the results', mn: 'Үр дүнг тооцоолж боловсруулах' }) },
+    { id: 'conclude', ...withDetails(skillHeads.conclude, conclusions, { en: 'Draw a conclusion from the results', mn: 'Үр дүнгээс дүгнэлт гаргах' }) },
+  ];
 };
 
 export type SkillRating = 'yes' | 'partly' | 'no';
@@ -121,15 +132,14 @@ export interface SkillProgress {
 export const blankProgress = (): SkillProgress => ({ read: [], started: false, ratings: {} });
 
 /** The student's own ratings as text for the report, or an empty string when nothing was rated. */
-export const skillReport = (paperId: string, ratings: Record<string, SkillRating>, language: Language) => {
+export const skillReport = (skills: ExamSkill[], ratings: Record<string, SkillRating>, language: Language) => {
   const en = language === 'en';
-  const skills = skillsFor(paperId).flatMap((g) => g.skills);
   const rated = skills.filter((s) => ratings[s.id]);
   if (!rated.length) return '';
   const count = (r: SkillRating) => rated.filter((s) => ratings[s.id] === r).length;
-  const lines = skills.map((s) => {
+  const lines = skills.map((s, i) => {
     const r = ratings[s.id];
-    return r ? `${ratingLabels[r].mark} ${ratingLabels[r][language]}: ${s[language]}` : `– ${en ? 'Not rated' : 'Үнэлээгүй'}: ${s[language]}`;
+    return `${i + 1}. ${r ? `${ratingLabels[r].mark} ${ratingLabels[r][language]}` : `– ${en ? 'Not rated' : 'Үнэлээгүй'}`}: ${s[language]}`;
   });
   const summary = en
     ? `${count('yes')} can do, ${count('partly')} not fully yet, ${count('no')} not yet (of ${skills.length})`

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import interFontUrl from 'inter-ui/variable/InterVariable.woff2?url';
 import { LabNotebookEntry, Language, UserRole } from '../types/chemistry';
@@ -7,10 +7,11 @@ import { questionsOn, topics } from '../exams/examTopics';
 import { captureExam } from '../exams/examCapture';
 import { findPaperPrep } from '../exams/examPrep';
 import { ClipboardList, FileText, Send, ShieldCheck, Star, X } from 'lucide-react';
-import { SkillProgress, blankProgress, skillReport, skillsFor } from '../exams/examSkills';
+import { skillReport, skillsFor } from '../exams/examSkills';
+import { useSkillProgress } from '../hooks/useSkillProgress';
 import { SkillsIntro, SkillsRating } from './ExamSkills';
 import { ExamSubmit } from './ExamSubmit';
-import { ExamSafetyGate } from './ExamSafetyGate';
+import { SafetySlidesDialog } from './SafetySlides';
 import { TaskChecklist } from './TaskChecklist';
 import { ExamPrepState, blankState, prepStorageKey } from './prepParts';
 import { useStoredState } from '../hooks/useStoredState';
@@ -67,27 +68,6 @@ const paperIn = (html: string, language: Language, staff: boolean, paperId: stri
 const realCount = (list: typeof examPapers) => list.filter((p) => !p.practice).length;
 
 
-// A student passes the lab safety check once per browser session, so on a shared school computer the next
-// student, who opens the browser again, reads the rules too.
-const safetyKey = 'chem_lab_exam_safety_passed';
-const safetyPassedBefore = () => {
-  try {
-    return sessionStorage.getItem(safetyKey) === 'yes';
-  } catch {
-    return false;
-  }
-};
-
-// What a student has done with each paper's skills checklist, kept for the browser session like the safety pass.
-const skillsKey = 'chem_lab_exam_skills';
-const skillsBefore = (): Record<string, SkillProgress> => {
-  try {
-    return JSON.parse(sessionStorage.getItem(skillsKey) || '{}') as Record<string, SkillProgress>;
-  } catch {
-    return {};
-  }
-};
-
 interface ExamPracticeProps {
   language: Language;
   role: UserRole;
@@ -96,26 +76,9 @@ interface ExamPracticeProps {
 export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) => {
   const en = language === 'en';
   const staff = role !== 'student';
-  // A student reads every lab safety slide before any paper opens.
-  const [safetyPassed, setSafetyPassed] = useState(safetyPassedBefore);
-  const passSafety = () => {
-    try {
-      sessionStorage.setItem(safetyKey, 'yes');
-    } catch {
-      // Without storage the pass lasts until the page is reloaded.
-    }
-    setSafetyPassed(true);
-  };
-  const gated = !staff && !safetyPassed;
+  // The lab safety slides, to read when the student wants: no paper waits on them.
   const [safetyOpen, setSafetyOpen] = useState(false);
-  useEffect(() => {
-    if (!safetyOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSafetyOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [safetyOpen]);
+  const closeSafety = useCallback(() => setSafetyOpen(false), []);
   const [paperId, setPaperId] = useStoredState<string>('chem_lab_exam_paper', examPapers[0].id);
   const [topicKey, setTopicKey] = useStoredState<string>('chem_lab_exam_topic', '');
   const paper = examPapers.find((p) => p.id === paperId) ?? examPapers[0];
@@ -133,20 +96,9 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
 
   // Before each experiment the student reads and ticks the skills it teaches; after it they rate themselves,
   // at the latest when they send the paper to the teacher, and the ratings go with the report.
-  const [skillStore, setSkillStore] = useState<Record<string, SkillProgress>>(skillsBefore);
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(skillsKey, JSON.stringify(skillStore));
-    } catch {
-      // Without storage the checklist lasts until the page is reloaded.
-    }
-  }, [skillStore]);
-  const skillGroups = useMemo(() => skillsFor(paper.id), [paper.id]);
-  const skillList = skillGroups.flatMap((g) => g.skills);
-  const progress = skillStore[paper.id] ?? blankProgress();
-  const updateSkills = (change: (current: SkillProgress) => SkillProgress) =>
-    setSkillStore((all) => ({ ...all, [paper.id]: change(all[paper.id] ?? blankProgress()) }));
-  const showIntro = !staff && !gated && !progress.started;
+  const [progress, updateSkills] = useSkillProgress('chem_lab_exam_skills', paper.id);
+  const skillList = useMemo(() => skillsFor(paper.id), [paper.id]);
+  const showIntro = !staff && !progress.started;
   const ratedCount = skillList.filter((s) => progress.ratings[s.id]).length;
   const [rating, setRating] = useState<'view' | 'submit' | null>(null);
   useEffect(() => setRating(null), [paper.id]);
@@ -165,7 +117,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
   const [submitEntry, setSubmitEntry] = useState<LabNotebookEntry | null>(null);
   const sendToTeacher = () => {
     const entry = frame.current && captureExam(frame.current, paper, language);
-    if (entry) setSubmitEntry({ ...entry, evaluations: skillReport(paper.id, progress.ratings, language) });
+    if (entry) setSubmitEntry({ ...entry, evaluations: skillReport(skillList, progress.ratings, language) });
   };
   // A student who has not rated every skill does that first.
   const handleSubmit = () => {
@@ -270,19 +222,17 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
             : (en ? `${realCount(examPapers)} papers, newest first` : `${realCount(examPapers)} шалгалт, сүүлийнх нь эхэндээ`)}
         </span>
         <div className="sm:ml-auto flex flex-wrap items-center gap-2">
-        {!gated && (
-          <button
-            type="button"
-            onClick={() => setSafetyOpen(true)}
-            aria-haspopup="dialog"
-            title={en ? 'The lab safety rules, to read again.' : 'Лабораторийн аюулгүй ажиллагааны дүрмийг дахин унших.'}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition-colors whitespace-nowrap"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{en ? 'Lab safety' : 'Аюулгүй ажиллагаа'}</span>
-          </button>
-        )}
-        {!gated && !showIntro && (
+        <button
+          type="button"
+          onClick={() => setSafetyOpen(true)}
+          aria-haspopup="dialog"
+          title={en ? 'The lab safety rules.' : 'Лабораторийн аюулгүй ажиллагааны дүрэм.'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition-colors whitespace-nowrap"
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>{en ? 'Lab safety' : 'Аюулгүй ажиллагаа'}</span>
+        </button>
+        {!showIntro && (
           <button
             type="button"
             onClick={() => setRating('view')}
@@ -330,16 +280,12 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
         </button>
         </div>
       </div>
-      {gated ? (
-        <div key="safety" className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
-          <ExamSafetyGate language={language} onPassed={passSafety} />
-        </div>
-      ) : showIntro ? (
+      {showIntro ? (
         <div key={`skills-${paper.id}`} className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
           <SkillsIntro
             language={language}
             paperLabel={label}
-            groups={skillGroups}
+            skills={skillList}
             progress={progress}
             onRead={(id, read) => updateSkills((p) => ({ ...p, read: read ? [...new Set([...p.read, id])] : p.read.filter((r) => r !== id) }))}
             onStart={() => updateSkills((p) => ({ ...p, started: true }))}
@@ -379,30 +325,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
           />
         </Suspense>
       )}
-      {safetyOpen &&
-        createPortal(
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-900/50 print:hidden" onClick={() => setSafetyOpen(false)}>
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={en ? 'Lab safety rules' : 'Аюулгүй ажиллагааны дүрэм'}
-              onClick={(event) => event.stopPropagation()}
-              className="relative w-full max-w-4xl my-4 sm:my-8 mx-2 rounded-2xl bg-slate-50 shadow-2xl"
-            >
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 pt-4">
-                <div className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-amber-700" />
-                  {en ? 'Lab safety rules' : 'Лабораторийн аюулгүй ажиллагааны дүрэм'}
-                </div>
-                <button type="button" autoFocus onClick={() => setSafetyOpen(false)} aria-label={en ? 'Close' : 'Хаах'} className="p-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <ExamSafetyGate language={language} review />
-            </div>
-          </div>,
-          document.body,
-        )}
+      {safetyOpen && <SafetySlidesDialog language={language} onClose={closeSafety} />}
       {prepSpec && checklistTask !== null &&
         createPortal(
           <div className="checklist-drawer fixed inset-0 z-[70] flex justify-end bg-slate-900/40" onClick={() => setChecklistTask(null)}>
@@ -450,7 +373,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
             <SkillsRating
               language={language}
               paperLabel={label}
-              groups={skillGroups}
+              skills={skillList}
               ratings={progress.ratings}
               onRate={(id, value) => updateSkills((p) => ({ ...p, ratings: { ...p.ratings, [id]: value } }))}
               onClose={() => setRating(null)}
