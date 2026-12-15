@@ -6,7 +6,9 @@ import { examPapers, paperGroups, paperLabel, questionPaper } from '../exams/pap
 import { questionsOn, topics } from '../exams/examTopics';
 import { captureExam } from '../exams/examCapture';
 import { findPaperPrep } from '../exams/examPrep';
-import { ClipboardList, FileText, Send, ShieldCheck, X } from 'lucide-react';
+import { ClipboardList, FileText, Send, ShieldCheck, Star, X } from 'lucide-react';
+import { SkillProgress, blankProgress, skillReport, skillsFor } from '../exams/examSkills';
+import { SkillsIntro, SkillsRating } from './ExamSkills';
 import { ExamSubmit } from './ExamSubmit';
 import { ExamSafetyGate } from './ExamSafetyGate';
 import { TaskChecklist } from './TaskChecklist';
@@ -76,6 +78,16 @@ const safetyPassedBefore = () => {
   }
 };
 
+// What a student has done with each paper's skills checklist, kept for the browser session like the safety pass.
+const skillsKey = 'chem_lab_exam_skills';
+const skillsBefore = (): Record<string, SkillProgress> => {
+  try {
+    return JSON.parse(sessionStorage.getItem(skillsKey) || '{}') as Record<string, SkillProgress>;
+  } catch {
+    return {};
+  }
+};
+
 interface ExamPracticeProps {
   language: Language;
   role: UserRole;
@@ -84,7 +96,7 @@ interface ExamPracticeProps {
 export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) => {
   const en = language === 'en';
   const staff = role !== 'student';
-  // A student reads the lab safety slides and answers three questions before any paper opens.
+  // A student reads every lab safety slide before any paper opens.
   const [safetyPassed, setSafetyPassed] = useState(safetyPassedBefore);
   const passSafety = () => {
     try {
@@ -119,10 +131,47 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
     };
   }, [paper]);
 
+  // Before each experiment the student reads and ticks the skills it teaches; after it they rate themselves,
+  // at the latest when they send the paper to the teacher, and the ratings go with the report.
+  const [skillStore, setSkillStore] = useState<Record<string, SkillProgress>>(skillsBefore);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(skillsKey, JSON.stringify(skillStore));
+    } catch {
+      // Without storage the checklist lasts until the page is reloaded.
+    }
+  }, [skillStore]);
+  const skillGroups = useMemo(() => skillsFor(paper.id), [paper.id]);
+  const skillList = skillGroups.flatMap((g) => g.skills);
+  const progress = skillStore[paper.id] ?? blankProgress();
+  const updateSkills = (change: (current: SkillProgress) => SkillProgress) =>
+    setSkillStore((all) => ({ ...all, [paper.id]: change(all[paper.id] ?? blankProgress()) }));
+  const showIntro = !staff && !gated && !progress.started;
+  const ratedCount = skillList.filter((s) => progress.ratings[s.id]).length;
+  const [rating, setRating] = useState<'view' | 'submit' | null>(null);
+  useEffect(() => setRating(null), [paper.id]);
+  useEffect(() => {
+    if (!rating) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setRating(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rating]);
+
   const page = useMemo(() => (loaded && loaded.id === paper.id ? paperIn(loaded.html, language, staff, paper.id) : null), [loaded, paper.id, language, staff]);
   const wholeQp = questionPaper(paper.id);
   const [qpPage, setQpPage] = useState<number | null>(null);
   const [submitEntry, setSubmitEntry] = useState<LabNotebookEntry | null>(null);
+  const sendToTeacher = () => {
+    const entry = frame.current && captureExam(frame.current, paper, language);
+    if (entry) setSubmitEntry({ ...entry, evaluations: skillReport(paper.id, progress.ratings, language) });
+  };
+  // A student who has not rated every skill does that first.
+  const handleSubmit = () => {
+    if (!staff && ratedCount < skillList.length) setRating('submit');
+    else sendToTeacher();
+  };
   useEffect(() => setQpPage(null), [paper.id]);
   const label = paperLabel(paper, language);
 
@@ -233,6 +282,19 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
             <span>{en ? 'Lab safety' : 'Аюулгүй ажиллагаа'}</span>
           </button>
         )}
+        {!gated && !showIntro && (
+          <button
+            type="button"
+            onClick={() => setRating('view')}
+            aria-haspopup="dialog"
+            title={en ? 'After the experiment: rate how well you can do each skill it teaches.' : 'Туршилтын дараа: туршилтын чадвар бүрийг хэр эзэмшсэнээ үнэлнэ.'}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-white text-amber-900 hover:bg-amber-50 transition-colors whitespace-nowrap"
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>{en ? 'Rate my skills' : 'Чадвараа дүгнэх'}</span>
+            <span className="tabular-nums text-[11px] font-medium text-amber-700">{ratedCount}/{skillList.length}</span>
+          </button>
+        )}
         {wholeQp && (
           <button
             type="button"
@@ -259,10 +321,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
         <button
           type="button"
           disabled={frameReady !== paper.id}
-          onClick={() => {
-            const entry = frame.current && captureExam(frame.current, paper, language);
-            if (entry) setSubmitEntry(entry);
-          }}
+          onClick={handleSubmit}
           title={en ? 'Send your answers, marks and whiteboard straight to your teacher’s Student Reports.' : 'Хариулт, оноо, самбараа багшийн «Сурагчдын тайлан» руу шууд илгээнэ.'}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
         >
@@ -272,8 +331,19 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
         </div>
       </div>
       {gated ? (
-        <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
+        <div key="safety" className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
           <ExamSafetyGate language={language} onPassed={passSafety} />
+        </div>
+      ) : showIntro ? (
+        <div key={`skills-${paper.id}`} className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
+          <SkillsIntro
+            language={language}
+            paperLabel={label}
+            groups={skillGroups}
+            progress={progress}
+            onRead={(id, read) => updateSkills((p) => ({ ...p, read: read ? [...new Set([...p.read, id])] : p.read.filter((r) => r !== id) }))}
+            onStart={() => updateSkills((p) => ({ ...p, started: true }))}
+          />
         </div>
       ) : page ? (
         <iframe
@@ -374,6 +444,21 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
           </div>,
           document.body,
         )}
+      {rating &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-900/50 print:hidden" onClick={() => setRating(null)}>
+            <SkillsRating
+              language={language}
+              paperLabel={label}
+              groups={skillGroups}
+              ratings={progress.ratings}
+              onRate={(id, value) => updateSkills((p) => ({ ...p, ratings: { ...p.ratings, [id]: value } }))}
+              onClose={() => setRating(null)}
+              onSubmit={rating === 'submit' ? () => { setRating(null); sendToTeacher(); } : undefined}
+            />
+          </div>,
+          document.body,
+        )}
       {submitEntry && (
         <ExamSubmit
           entry={submitEntry}
@@ -381,6 +466,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
             [en ? 'Paper' : 'Шалгалт', label],
             [en ? 'Marks' : 'Оноо', submitEntry.conclusion.split('\n')[0].replace(/^[^:]*:\s*/, '')],
             [en ? 'Whiteboard pages' : 'Самбарын хуудас', String(submitEntry.whiteboardImages?.length ?? 0)],
+            [en ? 'Skills rated' : 'Чадварын үнэлгээ', submitEntry.evaluations ? submitEntry.evaluations.split('\n').pop() ?? '' : en ? 'not rated' : 'үнэлээгүй'],
           ]}
           language={language}
           onClose={() => setSubmitEntry(null)}

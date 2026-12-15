@@ -49,3 +49,6 @@ export const questionsOn = (paperId: string, topic: TopicKey) =>
   (byPaper[paperId] ?? []).flatMap((keys, i) => (keys.includes(topic) ? [i + 1] : []));
 
 export const hasTopics = (paperId: string) => paperId in byPaper;
+
+/** The topics of each question of a paper, question 1 first. */
+export const topicsOf = (paperId: string): TopicKey[][] => byPaper[paperId] ?? [];
