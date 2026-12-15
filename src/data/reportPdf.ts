@@ -23,7 +23,7 @@ const words = {
   student: { en: 'Student', mn: 'Сурагч' },
   date: { en: 'Date', mn: 'Огноо' },
   status: { en: 'Status', mn: 'Төлөв' },
-  examMarks: { en: 'Exam Practice marks', mn: 'Шалгалтын дадлагын оноо' },
+  examMarks: { en: 'Exam Practice marks (automatic check)', mn: 'Шалгалтын дадлагын оноо (автомат шалгалт)' },
   aim: { en: 'Aim', mn: 'Зорилго' },
   apparatus: { en: 'Apparatus', mn: 'Багаж' },
   measurements: { en: 'Measurements', mn: 'Хэмжилт' },
@@ -39,6 +39,7 @@ const words = {
   whiteboard: { en: 'Whiteboard', mn: 'Самбар' },
   grade: { en: 'Teacher’s grade (AO3 skills)', mn: 'Багшийн дүгнэлт (AO3 чадвар)' },
   keyGrade: { en: 'Teacher’s grade (check questions, answer key)', mn: 'Багшийн дүгнэлт (шалгах асуулт, хариултын түлхүүр)' },
+  examGrade: { en: 'Teacher’s grade (mark scheme)', mn: 'Багшийн дүгнэлт (онооны схемээр)' },
   remarks: { en: 'Teacher remarks', mn: 'Багшийн тэмдэглэл' },
   page: { en: 'Page', mn: 'Хуудас' },
 };
@@ -224,11 +225,14 @@ const drawPages = async (report: LabNotebookEntry, lang: Lang) => {
   const scores = report.skillScores ?? {};
   // A worksheet graded with the answer key shows its marks per question; the marking points themselves are not printed.
   const key = keyMarks(scores);
+  // An exam practice report marked against its mark scheme has no AO3 scores: its marks per part are in the remarks.
+  const ao3Scored = ao3Skills.some((skill) => skill.id in scores);
+  const exam = !!report.examScore || !!report.practicalId?.startsWith('exam:');
   if (report.gradeScore || report.teacherRemarks || Object.keys(scores).length) {
-    heading(t(key.max ? words.keyGrade : words.grade));
+    heading(t(key.max ? words.keyGrade : !ao3Scored && exam ? words.examGrade : words.grade));
     if (key.max) {
       key.perQuestion.forEach((m, i) => m.max && paragraph(`${lang === 'en' ? `Question ${i + 1}` : `${i + 1}-р асуулт`}: ${m.got} / ${m.max}`, 10));
-    } else {
+    } else if (ao3Scored || !exam) {
       ao3Skills.forEach((skill) => paragraph(`${lang === 'en' ? skill.labelEn : skill.labelMn}: ${scores[skill.id] ?? 0} / ${MAX_SKILL_SCORE}`, 10));
     }
     if (report.gradeScore) paragraph(report.gradeScore, 11, ACCENT, 700);

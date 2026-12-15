@@ -316,7 +316,7 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
   // ---- The report as a PDF: read in the site's viewer, saved, or sent on to another teacher ----
   // The PDF holds the report as it is on screen now, with its whiteboard pages and the grade given so far.
   const [pdfView, setPdfView] = useState<{ url: string; name: string } | null>(null);
-  const [pdfBusy, setPdfBusy] = useState<'view' | 'share' | 'mail' | 'save' | null>(null);
+  const [pdfBusy, setPdfBusy] = useState<'view' | 'share' | 'mail' | 'gmail' | 'save' | null>(null);
   const [forwardTo, setForwardTo] = useState('');
   const [forwardNote, setForwardNote] = useState('');
   const [forwardStatus, setForwardStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -373,7 +373,7 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
     withPdf('share', async ({ blob, name }) => {
       const file = new File([blob], name, { type: 'application/pdf' });
       if (!navigator.canShare?.({ files: [file] })) {
-        setForwardStatus({ ok: false, text: en ? 'This browser cannot share files. Use «Send by email» instead.' : 'Энэ хөтөч файл хуваалцаж чадахгүй. «И-мэйлээр илгээх»-ийг ашиглана уу.' });
+        setForwardStatus({ ok: false, text: en ? 'This browser cannot share files. Use «Send with Gmail» instead.' : 'Энэ хөтөч файл хуваалцаж чадахгүй. «Gmail-ээр илгээх»-ийг ашиглана уу.' });
         return;
       }
       await navigator.share({ files: [file], title: subject(), text: forwardText() });
@@ -387,9 +387,29 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
       window.location.href = `mailto:${encodeURIComponent(forwardTo.trim())}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body)}`;
       setForwardStatus({
         ok: true,
-        text: en ? `The PDF was saved as ${name}. Attach it to the email that opened, then send it.` : `PDF ${name} нэрээр хадгалагдлаа. Нээгдсэн и-мэйлд хавсаргаад илгээнэ үү.`,
+        text: en
+          ? `The PDF was saved as ${name}. Attach it to the email that opened, then send it. If no email program opened, use «Send with Gmail».`
+          : `PDF ${name} нэрээр хадгалагдлаа. Нээгдсэн и-мэйлд хавсаргаад илгээнэ үү. И-мэйл программ нээгдээгүй бол «Gmail-ээр илгээх»-ийг ашиглана уу.`,
       });
     });
+  // Many computers have no email program set up, so this writes the letter in Gmail in a new tab instead.
+  // The tab is opened at once, while the click still counts, or the browser would block it as a pop-up.
+  const handleGmail = () => {
+    if (!selected) return;
+    const name = reportPdfName(plainEntry(selected, boards));
+    const body = `${forwardText()}\n\n${en ? `(Attach the file ${name} that was just saved: the paper clip at the bottom.)` : `(Дөнгөж хадгалсан ${name} файлыг доод талын хавчаараар хавсаргана уу.)`}`;
+    const query = new URLSearchParams({ view: 'cm', fs: '1', to: forwardTo.trim(), su: subject(), body });
+    window.open(`https://mail.google.com/mail/?${query}`, '_blank', 'noopener');
+    withPdf('gmail', ({ blob, name: saved }) => {
+      savePdf(blob, saved);
+      setForwardStatus({
+        ok: true,
+        text: en
+          ? `The PDF was saved as ${saved}. In the Gmail tab, attach it with the paper clip, then send.`
+          : `PDF ${saved} нэрээр хадгалагдлаа. Gmail-ийн цонхонд хавчаараар хавсаргаад илгээнэ үү.`,
+      });
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -822,7 +842,7 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <label className="block text-xs text-slate-700">
-                    <span className="block font-medium mb-1">{en ? 'Teacher’s email (for «Send by email»)' : 'Багшийн и-мэйл («И-мэйлээр илгээх»-д)'}</span>
+                    <span className="block font-medium mb-1">{en ? 'Teacher’s email' : 'Багшийн и-мэйл'}</span>
                     <input
                       type="email"
                       value={forwardTo}
@@ -842,13 +862,23 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
                   </label>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleGmail}
+                    disabled={!!pdfBusy || waitingForPictures}
+                    title={en ? 'Saves the PDF and opens a new Gmail letter in another tab; attach the PDF and send.' : 'PDF-ийг хадгалаад Gmail-ийн шинэ захидлыг өөр цонхонд нээнэ; PDF-ээ хавсаргаад илгээнэ.'}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-cyan-700 hover:bg-cyan-800 rounded-lg transition-colors disabled:opacity-60"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>{pdfBusy === 'gmail' ? (en ? 'Making the PDF…' : 'PDF үүсгэж байна…') : en ? 'Send with Gmail' : 'Gmail-ээр илгээх'}</span>
+                  </button>
                   {canShareFiles && (
                     <button
                       type="button"
                       onClick={handleShare}
                       disabled={!!pdfBusy || waitingForPictures}
                       title={en ? 'Opens your phone’s or computer’s share sheet with the PDF attached: Gmail, Outlook, Messenger, Telegram…' : 'Утас, компьютерынхаа хуваалцах цонхыг PDF-тэй нь нээнэ: Gmail, Outlook, Messenger, Telegram…'}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-cyan-700 hover:bg-cyan-800 rounded-lg transition-colors disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors disabled:opacity-60"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                       <span>{pdfBusy === 'share' ? (en ? 'Making the PDF…' : 'PDF үүсгэж байна…') : en ? 'Share the PDF' : 'PDF хуваалцах'}</span>
@@ -858,13 +888,11 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
                     type="button"
                     onClick={handleMail}
                     disabled={!!pdfBusy || waitingForPictures}
-                    title={en ? 'Saves the PDF and opens your email program with the letter written; attach the PDF and send.' : 'PDF-ийг хадгалаад захидал бичигдсэн и-мэйлээ нээнэ; PDF-ээ хавсаргаад илгээнэ.'}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
-                      canShareFiles ? 'text-slate-700 bg-white hover:bg-slate-100 border border-slate-300' : 'text-white bg-cyan-700 hover:bg-cyan-800'
-                    }`}
+                    title={en ? 'Saves the PDF and opens the email program set up on this computer (Outlook, Mail); attach the PDF and send.' : 'PDF-ийг хадгалаад энэ компьютерт тохируулсан и-мэйл программыг (Outlook, Mail) нээнэ; PDF-ээ хавсаргаад илгээнэ.'}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors disabled:opacity-60"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    <span>{pdfBusy === 'mail' ? (en ? 'Making the PDF…' : 'PDF үүсгэж байна…') : en ? 'Send by email' : 'И-мэйлээр илгээх'}</span>
+                    <span>{pdfBusy === 'mail' ? (en ? 'Making the PDF…' : 'PDF үүсгэж байна…') : en ? 'Email program' : 'И-мэйл программаар'}</span>
                   </button>
                 </div>
                 {forwardStatus && (
