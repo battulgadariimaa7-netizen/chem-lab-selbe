@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Send, X } from 'lucide-react';
 import { Language, LabNotebookEntry } from '../types/chemistry';
 import { downloadReport } from '../data/reportFiles';
-import { sendReport } from '../data/reportServer';
+import { newReportCode, sendReport } from '../data/reportServer';
+import { ReportCodeNotice } from './GradeLookup';
 import { notebookSamples } from '../data/notebookSamples';
 import { useStoredState } from '../hooks/useStoredState';
 
 // Sends a student's finished work (an exam paper or an enrichment worksheet) straight to the teacher's
 // Student Reports, without going through the Lab Notebook. With no internet, it is downloaded as a report file.
+// A report that arrives gives the student a code, to look up the teacher's grade with later.
 
 interface ExamSubmitProps {
   /** The student's work, as taken from the open paper or worksheet. */
@@ -37,6 +39,7 @@ export const ExamSubmit: React.FC<ExamSubmitProps> = ({ entry, details, language
   const [name, setName] = useState(() => entry.studentName.trim() || savedName || notebookName());
   const [state, setState] = useState<'ready' | 'sending' | 'sent' | 'file'>('ready');
   const [nameMissing, setNameMissing] = useState(false);
+  const [reportCode] = useState(newReportCode);
   const nameInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -57,13 +60,14 @@ export const ExamSubmit: React.FC<ExamSubmitProps> = ({ entry, details, language
       return;
     }
     setSavedName(studentName);
-    const report: LabNotebookEntry = { ...entry, studentName, status: 'submitted' };
+    const report: LabNotebookEntry = { ...entry, studentName, status: 'submitted', reportCode };
     setState('sending');
     try {
       await sendReport(report);
       setState('sent');
     } catch {
-      downloadReport(report);
+      // A file is graded and given back as a file, so its code would find nothing.
+      downloadReport({ ...report, reportCode: undefined });
       setState('file');
     }
   };
@@ -98,6 +102,7 @@ export const ExamSubmit: React.FC<ExamSubmitProps> = ({ entry, details, language
                     : 'Багшийн хайрцагт хүрч чадсангүй тул таны ажил файл болж татагдлаа. Энэ файлыг багшдаа илгээнэ үү.'}
               </p>
             </div>
+            {state === 'sent' && <ReportCodeNotice language={language} code={reportCode} />}
             <div className="text-right">
               <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg">
                 {en ? 'Done' : 'Болсон'}

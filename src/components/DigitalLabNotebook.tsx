@@ -5,7 +5,8 @@ import { chaptersData } from '../data/chapters';
 import { getEquipmentName } from '../data/labLabels';
 import { newMeasurementRow, notebookSamples } from '../data/notebookSamples';
 import { downloadReport, readReportFile, statusLabel } from '../data/reportFiles';
-import { sendReport } from '../data/reportServer';
+import { ReportGrade, formatReportCode, newReportCode, sendReport } from '../data/reportServer';
+import { GradeLookup, ReportCodeNotice } from './GradeLookup';
 import { pagePhotos } from '../data/pagePhotos';
 import { PhotoCredit } from './PhotoCredit';
 import {
@@ -19,7 +20,8 @@ import {
   BookOpen,
   RotateCcw,
   Send,
-  Upload
+  Upload,
+  KeyRound
 } from 'lucide-react';
 
 interface DigitalLabNotebookProps {
@@ -90,6 +92,9 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
   const [savedEntries, setSavedEntries] = useState<LabNotebookEntry[]>([]);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [activeEntry, setActiveEntry] = useState<LabNotebookEntry | null>(null);
+  // The code of the report just sent, shown until the student closes it; and the «Check my grade» dialog.
+  const [sentCode, setSentCode] = useState<string | null>(null);
+  const [lookupCode, setLookupCode] = useState<string | null>(null);
   // The marks and whiteboard pictures of a report copied from an exam paper.
   const [examExtras, setExamExtras] = useState<ExamExtras>(() => ({
     examPaperId: initial.examPaperId,
@@ -296,11 +301,12 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
       showStatus(language === 'en' ? 'Write your own name first, so your teacher knows whose report it is.' : 'Эхлээд өөрийн нэрээ бичнэ үү, тэгвэл багш хэний тайлан болохыг мэднэ.');
       return;
     }
-    const entry = buildEntry('submitted');
+    const entry: LabNotebookEntry = { ...buildEntry('submitted'), reportCode: newReportCode() };
     setSending(true);
     try {
       await sendReport(entry);
       storeEntries([entry, ...savedEntries]);
+      setSentCode(entry.reportCode ?? null);
       showStatus(language === 'en' ? 'Sent. Your teacher can now see this report.' : 'Илгээгдлээ. Багш таны тайланг одоо харах боломжтой.');
       return;
     } catch {
@@ -308,13 +314,27 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
     } finally {
       setSending(false);
     }
-    storeEntries([entry, ...savedEntries]);
-    downloadReport(entry);
+    // A file is graded and given back as a file, so it has no code.
+    const offline: LabNotebookEntry = { ...entry, reportCode: undefined };
+    storeEntries([offline, ...savedEntries]);
+    downloadReport(offline);
     showStatus(
       language === 'en'
         ? 'Your teacher’s inbox could not be reached, so the report file was downloaded. Send this file to your teacher.'
         : 'Багшийн хайрцагт хүрч чадсангүй тул тайлангийн файл татагдлаа. Энэ файлыг багшдаа илгээнэ үү.'
     );
+  };
+
+  // A grade found with a report's code is written onto that report here too, so it shows when the report is opened.
+  const handleGradeFound = (code: string, grade: ReportGrade) => {
+    if (grade.status !== 'graded') return;
+    const graded = (entry: LabNotebookEntry): LabNotebookEntry =>
+      entry.reportCode === code
+        ? { ...entry, status: 'graded', gradeScore: grade.grade_score ?? '', teacherRemarks: grade.teacher_remarks ?? '' }
+        : entry;
+    if (!savedEntries.some((entry) => entry.reportCode === code)) return;
+    storeEntries(savedEntries.map(graded));
+    setActiveEntry((current) => (current ? graded(current) : current));
   };
 
   const handleOpenGradedFile = async (files: FileList | null) => {
@@ -431,6 +451,11 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
           <div className="mt-3 p-2 bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs rounded-lg flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{saveStatus}</span>
+          </div>
+        )}
+        {sentCode && (
+          <div className="mt-3">
+            <ReportCodeNotice language={language} code={sentCode} onDismiss={() => setSentCode(null)} />
           </div>
         )}
       </div>
@@ -765,6 +790,15 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
         {/* Right Column: Saved Reports / Previous Submissions (4 cols) */}
         <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4 print:hidden">
           <button
+            type="button"
+            onClick={() => setLookupCode('')}
+            aria-haspopup="dialog"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-cyan-700 hover:bg-cyan-800 rounded-lg transition-colors"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>{language === 'en' ? 'Check my grade (with my code)' : 'Дүнгээ харах (кодоор)'}</span>
+          </button>
+          <button
             onClick={() => gradedFileInput.current?.click()}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-cyan-700 bg-cyan-50 hover:bg-cyan-100 rounded-lg transition-colors border border-cyan-200"
           >
@@ -816,12 +850,31 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
                   <div className="text-slate-500 mt-1 truncate">
                     {ent.studentName}
                   </div>
+                  {ent.reportCode && ent.status === 'submitted' && (
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-slate-600">{language === 'en' ? 'Code' : 'Код'}: {formatReportCode(ent.reportCode)}</span>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setLookupCode(ent.reportCode ?? '');
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-md border border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
+                      >
+                        <KeyRound className="w-3 h-3" />
+                        <span>{language === 'en' ? 'Check grade' : 'Дүнг шалгах'}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           )}
         </div>
       </div>
+      {lookupCode !== null && (
+        <GradeLookup language={language} initialCode={lookupCode} onClose={() => setLookupCode(null)} onFound={handleGradeFound} />
+      )}
     </div>
   );
 };

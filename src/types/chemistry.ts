@@ -171,6 +171,8 @@ export interface LabNotebookEntry {
   examScore?: string;
   /** The pages of the paper's whiteboard that have drawing on them, as JPEG images. */
   whiteboardImages?: { page: string; image: string }[];
+  /** The code the student got when sending the report, to look up the teacher's grade with. */
+  reportCode?: string;
 }
 
 export interface InventoryItem {

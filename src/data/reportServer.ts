@@ -4,7 +4,9 @@ import { LabNotebookEntry } from '../types/chemistry';
 // Students' reports go to the school's Supabase project (database tables "reports" and "staff", and the
 // private storage bucket "report-pictures"; the access rules are in supabase/migrations).
 // Anyone on the site may send a report, but cannot read any. Only a signed-in account listed in "staff"
-// can read, grade or delete reports. The address and the publishable key below are meant to be public.
+// can read, grade or delete reports. A student gets a code with each report they send, and with it can look up
+// that one report's grade and the teacher's remarks (report_grade), with no account.
+// The address and the publishable key below are meant to be public.
 const SUPABASE_URL = 'https://jxvmylqworpmxgotmvha.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_VbSFIaHYUIbCNTtpptMKew_CIfe6eMt';
 const BUCKET = 'report-pictures';
@@ -35,7 +37,21 @@ const folderFor = async (entry: LabNotebookEntry) => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 };
 
-/** Sends a report: whiteboard pictures to the bucket first, then the report itself. Throws when it fails. */
+// The code's letters leave out 0, O, 1 and I, which are easy to mix up when copied by hand.
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** A new random report code of 8 letters and digits (32^8, about 10^12, choices). */
+export const newReportCode = () =>
+  [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => CODE_LETTERS[byte & 31]).join('');
+
+/** The code as a student reads and writes it: «ABCD-EFGH». */
+export const formatReportCode = (code: string) => {
+  const plain = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return plain.length > 4 ? `${plain.slice(0, 4)}-${plain.slice(4, 8)}` : plain;
+};
+
+/** Sends a report: whiteboard pictures to the bucket first, then the report itself. Throws when it fails.
+ * The report's code (entry.reportCode) goes with it, for the student to look up the grade later. */
 export const sendReport = async (entry: LabNotebookEntry) => {
   const supabase = await getClient();
   const { whiteboardImages, ...report } = entry;
@@ -57,9 +73,28 @@ export const sendReport = async (entry: LabNotebookEntry) => {
     exam_score: entry.examScore ?? null,
     entry: { ...report, status: 'submitted' },
     pictures,
+    lookup_code: entry.reportCode ?? null,
   });
-  // 23505: this report was already sent (a retry), so it is there.
-  if (error && error.code !== '23505') throw error;
+  // 23505: this report was already sent (a retry), so it is there. A clash of codes alone means it was not kept.
+  if (error && (error.code !== '23505' || /lookup_code/.test(`${error.message} ${error.details}`))) throw error;
+};
+
+/** What a report's code shows a student: the report, and the teacher's grade once it is given. */
+export interface ReportGrade {
+  title: string;
+  student_name: string;
+  received_at: string;
+  status: 'submitted' | 'graded';
+  grade_score: string | null;
+  teacher_remarks: string | null;
+  graded_at: string | null;
+}
+
+/** Looks a report code up. Null when no report has that code; throws when the database cannot be reached. */
+export const lookupGrade = async (code: string): Promise<ReportGrade | null> => {
+  const { data, error } = await (await getClient()).rpc('report_grade', { code });
+  if (error) throw error;
+  return ((data as ReportGrade[] | null) ?? [])[0] ?? null;
 };
 
 // ---- For teachers and lab staff ----

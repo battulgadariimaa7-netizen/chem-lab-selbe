@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import type { Session } from '@supabase/supabase-js';
 import { Language, LabNotebookEntry } from '../types/chemistry';
 import { MAX_SKILL_SCORE, ao3Skills, downloadReport, readReportFile, statusLabel } from '../data/reportFiles';
-import { InboxReport, deleteReport, getSession, isStaff, listReports, loadPictures, onSessionChange, saveGrade, signIn, signOut } from '../data/reportServer';
+import { InboxReport, deleteReport, formatReportCode, getSession, isStaff, listReports, loadPictures, onSessionChange, saveGrade, signIn, signOut } from '../data/reportServer';
 import { reportPdf, reportPdfName } from '../data/reportPdf';
 import { LessonKey, loadAnswerKey } from '../data/answerKey';
 import { enrichmentLessonOf, hasKeyTicks, studentAnswers, suggestMarks, tickId, withoutKeyTicks } from '../data/keyMatch';
@@ -617,6 +617,14 @@ export const StudentReports: React.FC<StudentReportsProps> = ({ language }) => {
                 </div>
                 <h4 className="text-lg font-bold text-slate-900">{selected.experimentTitle}</h4>
                 <div className="text-sm text-slate-600">{selected.studentName}</div>
+                {selected.source === 'inbox' && selected.reportCode && (
+                  <div
+                    className="text-[11px] text-slate-500"
+                    title={en ? 'The student sees this report’s grade with this code. Tell it only to the student who lost it.' : 'Сурагч энэ кодоор тайлангийнхаа дүнг харна. Зөвхөн кодоо гээсэн сурагчид нь хэлж өгнө.'}
+                  >
+                    {en ? 'Student’s code' : 'Сурагчийн код'}: <span className="font-mono">{formatReportCode(selected.reportCode)}</span>
+                  </div>
+                )}
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
