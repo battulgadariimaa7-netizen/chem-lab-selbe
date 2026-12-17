@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Chapter, Language, PracticalExperiment, UserRole } from '../types/chemistry';
+import { Chapter, Language, LessonLabReport, PracticalExperiment, UserRole } from '../types/chemistry';
 import { chaptersData } from '../data/chapters';
 import { getAmountLabel, getEquipmentName, getGhsName, getHazardLabel, getHazardPictograms, needsSdsCheck } from '../data/labLabels';
 import { practicalVisuals } from '../data/practicalVisuals';
@@ -15,6 +15,8 @@ import { skillReport } from '../exams/examSkills';
 import { useSkillProgress } from '../hooks/useSkillProgress';
 import { pagePhotos, PagePhoto } from '../data/pagePhotos';
 import { PhotoCredit } from './PhotoCredit';
+import { lessonSims } from '../data/lessonSims';
+import { LabView, LessonLab, labNotebookParts, labProgress, useLessonLab } from './LessonLab';
 import {
   BookOpen,
   CheckCircle2,
@@ -29,7 +31,11 @@ import {
   Download,
   Printer,
   ShieldCheck,
-  Star
+  Star,
+  Monitor,
+  FlaskConical,
+  Scale,
+  Lock
 } from 'lucide-react';
 
 // Practicals with a real photo; the rest use a drawn setup.
@@ -64,8 +70,8 @@ const HazardPictograms: React.FC<{ hazard: string; language: Language; size?: st
 interface PracticalLessonsProps {
   language: Language;
   role: UserRole;
-  /** Copies the lesson into the notebook, with the student's rating of its skills when there is one. */
-  onSendToNotebook: (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }) => void;
+  /** Copies the lesson into the notebook, with the student's rating of its skills and their lab work when there are any. */
+  onSendToNotebook: (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }, lab?: LessonLabReport) => void;
 }
 
 type LevelKey = '' | Chapter['level'];
@@ -112,6 +118,16 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
   const ratedCount = skillList.filter((s) => progress.ratings[s.id]).length;
   const [rating, setRating] = useState<'view' | 'notebook' | null>(null);
   useEffect(() => setRating(null), [currentExperiment.id]);
+
+  // Each lesson is done as a simulation, then for real in the lab, then the two are compared.
+  const sim = lessonSims[currentExperiment.id];
+  const lab = useLessonLab(currentExperiment.id, sim);
+  const [view, setView] = useState<LabView>('lesson');
+  useEffect(() => setView('lesson'), [currentExperiment.id]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [view]);
+  const labDone = sim && lab.state ? labProgress(sim, lab.state) : null;
   useEffect(() => {
     if (!rating) return;
     const onKey = (event: KeyboardEvent) => {
@@ -125,7 +141,10 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
     const report = isStudent && ratedCount > 0
       ? { en: skillReport(skillList, progress.ratings, 'en'), mn: skillReport(skillList, progress.ratings, 'mn') }
       : undefined;
-    onSendToNotebook(currentExperiment, report);
+    const labWork = sim && lab.state && (lab.state.step > 0 || Object.keys(lab.state.real).length > 0)
+      ? labNotebookParts(sim, lab.state, language)
+      : undefined;
+    onSendToNotebook(currentExperiment, report, labWork);
   };
   // A student rates the skills first, so the rating goes into the notebook with the lesson.
   const handleNotebook = () => {
@@ -135,7 +154,8 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
 
   return (
     <div className="min-h-[calc(100dvh-4rem)] lg:min-h-dvh flex flex-col">
-      <div className="md:sticky md:top-16 lg:top-0 z-30 min-h-12 px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-white border-b border-slate-200 print:hidden">
+      <div className="md:sticky md:top-16 lg:top-0 z-30 print:hidden">
+      <div className="min-h-12 px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-white border-b border-slate-200">
         <div className="flex items-center gap-2 min-w-0 max-w-full">
           <label htmlFor="lesson-level" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
             {en ? 'Level' : 'Түвшин'}
@@ -210,6 +230,40 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
         </button>
         </div>
       </div>
+      {!showIntro && sim && labDone && (
+        <div role="tablist" aria-label={en ? 'Parts of the lesson' : 'Хичээлийн хэсгүүд'} className="px-4 sm:px-6 flex items-stretch gap-1 overflow-x-auto bg-white border-b border-slate-200">
+          {([
+            { key: 'lesson', en: 'Lesson', mn: 'Хичээл', icon: BookOpen, ok: false, locked: false },
+            { key: 'sim', en: '1. Simulation', mn: '1. Симуляц', icon: Monitor, ok: labDone.simDone, locked: false },
+            { key: 'real', en: '2. Real experiment', mn: '2. Бодит туршилт', icon: FlaskConical, ok: labDone.realDone, locked: isStudent && !labDone.simDone },
+            { key: 'compare', en: '3. Compare', mn: '3. Харьцуулах', icon: Scale, ok: labDone.compareDone, locked: isStudent && !labDone.realDone },
+          ] as const).map((tab) => {
+            const Icon = tab.icon;
+            const active = view === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setView(tab.key)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                  active ? 'border-cyan-700 text-cyan-800' : 'border-transparent text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab[language]}</span>
+                {tab.ok && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" aria-label={en ? 'done' : 'дууссан'} />}
+                {!tab.ok && tab.locked && <Lock className="w-3 h-3 text-slate-400" aria-label={en ? 'locked' : 'түгжээтэй'} />}
+              </button>
+            );
+          })}
+          <span className="hidden md:inline-flex ml-auto items-center text-[11px] text-slate-500 whitespace-nowrap">
+            {en ? 'Simulation → Real experiment → Compare' : 'Симуляц → Бодит туршилт → Харьцуулах'}
+          </span>
+        </div>
+      )}
+      </div>
       {showIntro ? (
         <div key={`skills-${currentExperiment.id}`} className="flex-1 bg-slate-50">
           <SkillsIntro
@@ -222,7 +276,24 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
           />
         </div>
       ) : (
-      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print:p-0 print:max-w-none">
+      <>
+      {view !== 'lesson' && sim && lab.state && (
+        <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print:hidden">
+          <LessonLab
+            language={language}
+            practical={currentExperiment}
+            sim={sim}
+            state={lab.state}
+            update={lab.update}
+            restart={lab.restart}
+            view={view}
+            setView={setView}
+            staff={!isStudent}
+            onNotebook={handleNotebook}
+          />
+        </div>
+      )}
+      <div className={`flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print:p-0 print:max-w-none ${view !== 'lesson' && sim ? 'hidden print:block' : ''}`}>
         <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6 print:border-0 print:shadow-none print:p-0">
           {/* Name line that only appears on the printed worksheet */}
           <div className="hidden print:flex items-center justify-between gap-6 text-xs text-slate-800">
@@ -243,6 +314,33 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
               {language === 'en' ? currentExperiment.titleEn : currentExperiment.titleMn}
             </h2>
           </div>
+
+          {sim && (
+            <div className="p-4 rounded-xl border border-cyan-200 bg-cyan-50 flex flex-col sm:flex-row sm:items-center gap-3 print:hidden">
+              <div className="flex-1 text-sm text-cyan-950 space-y-1">
+                <div className="font-bold">{en ? 'Do this practical in three parts' : 'Энэ туршилтыг гурван хэсгээр хийнэ'}</div>
+                <div className="text-xs leading-relaxed">
+                  {en
+                    ? '1. Practise it step by step in the simulation. 2. Do it for real in the lab and record your readings. 3. Compare the two results and explain the difference.'
+                    : '1. Симуляцаар алхам алхмаар дадлага хий. 2. Лабораторид бодитоор хийж, заалтаа бич. 3. Хоёр үр дүнгээ харьцуулж, зөрүүг тайлбарла.'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setView(labDone?.simDone ? (labDone.realDone ? 'compare' : 'real') : 'sim')}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold whitespace-nowrap"
+              >
+                <span>
+                  {labDone?.simDone
+                    ? labDone.realDone
+                      ? en ? 'Go on: 3. Compare' : 'Үргэлжлүүлэх: 3. Харьцуулах'
+                      : en ? 'Go on: 2. Real experiment' : 'Үргэлжлүүлэх: 2. Бодит туршилт'
+                    : en ? 'Start: 1. Simulation' : 'Эхлэх: 1. Симуляц'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
             {/* Practical Visual Showcase Banner */}
             <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 text-white p-4 sm:p-6 flex flex-col md:flex-row print:flex-row items-center gap-5">
@@ -490,6 +588,7 @@ export const PracticalLessons: React.FC<PracticalLessonsProps> = ({
             </div>
         </div>
       </div>
+      </>
       )}
       {safetyOpen && <SafetySlidesDialog language={language} onClose={closeSafety} />}
       {rating &&

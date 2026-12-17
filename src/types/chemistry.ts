@@ -175,6 +175,16 @@ export interface LabNotebookEntry {
   reportCode?: string;
 }
 
+/** What a practical lesson's simulation, real experiment and comparison add to the Lab Notebook. */
+export interface LessonLabReport {
+  measurements: LabNotebookEntry['measurements'];
+  observations?: string;
+  comparison?: string;
+}
+
+/** A lesson copied into the Lab Notebook, with the student's skills rating and lab work when there are any. */
+export type NotebookLesson = PracticalExperiment & { lab?: LessonLabReport };
+
 export interface InventoryItem {
   id: string;
   name: string;

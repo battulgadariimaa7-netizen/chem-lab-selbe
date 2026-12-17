@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Language, LabNotebookEntry, PracticalExperiment } from '../types/chemistry';
+import { Language, LabNotebookEntry, NotebookLesson, PracticalExperiment } from '../types/chemistry';
 import { getTranslation } from '../data/translations';
 import { chaptersData } from '../data/chapters';
 import { getEquipmentName } from '../data/labLabels';
@@ -26,7 +26,7 @@ import {
 
 interface DigitalLabNotebookProps {
   language: Language;
-  preloadedExperiment?: PracticalExperiment | null;
+  preloadedExperiment?: NotebookLesson | null;
   onPreloadUsed?: () => void;
 }
 
@@ -150,10 +150,14 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
       setChapterCode(preloadedExperiment.chapterCode);
       setAim(lessonAim(preloadedExperiment, language));
       setEquipmentUsed(lessonEquipment(preloadedExperiment, language));
+      const lab = preloadedExperiment.lab;
+      // A lesson done as a simulation and in the lab brings its own readings and what the student saw.
+      if (lab?.measurements.length) setMeasurements(lab.measurements);
       setObservations(
-        language === 'en'
-          ? preloadedExperiment.observationsEn.join('; ')
-          : preloadedExperiment.observationsMn.join('; ')
+        lab?.observations ??
+          (language === 'en'
+            ? preloadedExperiment.observationsEn.join('; ')
+            : preloadedExperiment.observationsMn.join('; '))
       );
       setCalculations(
         language === 'en'
@@ -161,11 +165,8 @@ export const DigitalLabNotebook: React.FC<DigitalLabNotebookProps> = ({
           : preloadedExperiment.calculationsTemplate.formulaMn + '\n' + preloadedExperiment.calculationsTemplate.steps.map(s => s.mn).join('\n')
       );
       setConclusion(language === 'en' ? preloadedExperiment.conclusionEn : preloadedExperiment.conclusionMn);
-      setEvaluations(
-        language === 'en'
-          ? preloadedExperiment.evaluationEn.join('\n')
-          : preloadedExperiment.evaluationMn.join('\n')
-      );
+      const evaluation = language === 'en' ? preloadedExperiment.evaluationEn.join('\n') : preloadedExperiment.evaluationMn.join('\n');
+      setEvaluations(lab?.comparison ? `${lab.comparison}\n\n${evaluation}` : evaluation);
       // Apply once, so coming back to this page later does not overwrite the student's work.
       onPreloadUsed?.();
     }

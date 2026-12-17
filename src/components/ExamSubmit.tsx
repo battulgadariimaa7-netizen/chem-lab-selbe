@@ -141,8 +141,8 @@ export const ExamSubmit: React.FC<ExamSubmitProps> = ({ entry, details, language
             <p className="text-xs text-slate-500">
               {entry.examPaperId
                 ? en
-                  ? 'Your answers, the marks of the parts you checked, your whiteboard pages and your rating of your skills are sent. Check them before you send.'
-                  : 'Таны хариулт, шалгасан хэсгүүдийн оноо, самбарын хуудсууд, чадварын өөрийн үнэлгээ илгээгдэнэ. Илгээхийн өмнө шалгаарай.'
+                  ? 'Your answers, the marks of the parts you checked, your whiteboard pages, your real experiment compared with the simulation and your rating of your skills are sent. Check them before you send.'
+                  : 'Таны хариулт, шалгасан хэсгүүдийн оноо, самбарын хуудсууд, симуляцтай харьцуулсан бодит туршилт, чадварын өөрийн үнэлгээ илгээгдэнэ. Илгээхийн өмнө шалгаарай.'
                 : en
                   ? 'Everything you filled in on the worksheet is sent. Check it before you send.'
                   : 'Ажлын хуудсанд бөглөсөн бүх зүйл илгээгдэнэ. Илгээхийн өмнө шалгаарай.'}

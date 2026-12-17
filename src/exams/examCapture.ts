@@ -37,7 +37,7 @@ const fields = 'input:not([type=button]):not([type=submit]):not([type=hidden]):n
 
 /** Controls of the simulations, graph tools and whiteboard, and show/hide switches, are not answers. */
 const isControl = (field: Element) =>
-  !!field.closest('.grid-sim, .gtools, #wb') ||
+  !!field.closest('.grid-sim, .gtools, #wb, .realx, .g-ban') ||
   /^(ck_|mx_|cr_sel|sc_which|q1col)/.test(field.id) ||
   (field.tagName === 'INPUT' && (field as HTMLInputElement).type === 'checkbox');
 
@@ -47,7 +47,8 @@ const answersOf = (doc: Document) =>
     const lines: string[] = [];
     const title = clean(section.querySelector('h2')?.textContent) || section.id;
     for (const table of section.querySelectorAll('table')) {
-      if (!table.querySelector(fields)) continue;
+      // The real experiment's copy of a table goes with the comparison, not with the answers.
+      if (!table.querySelector(fields) || table.closest('.realx')) continue;
       const rows = [...table.querySelectorAll('tr')].map((tr) =>
         [...tr.querySelectorAll('th, td')].map((cell) => {
           const field = cell.querySelector(fields);
@@ -65,6 +66,34 @@ const answersOf = (doc: Document) =>
     }
     return { title, text: lines.join('\n').trim() };
   });
+
+/** The real experiment of each simulation, compared with it, and the student's explanation (see examGuide.ts). */
+const comparisonOf = (doc: Document, language: Language) => {
+  const en = language === 'en';
+  const parts = [...doc.querySelectorAll<HTMLElement>('.realx')].flatMap((card) => {
+    const rows = [...card.querySelectorAll('.g-cmp tbody tr')].map((tr) => {
+      const [what, sim, real, diff] = [...tr.querySelectorAll('td')].map((td) => clean(td.textContent));
+      return `- ${what}: ${en ? 'simulation' : 'симуляц'} ${sim}, ${en ? 'real' : 'бодит'} ${real}${diff && diff !== '—' ? ` (${diff})` : ''}`;
+    });
+    const written = (selector: string) => (card.querySelector<HTMLTextAreaElement>(selector)?.value ?? '').trim();
+    // Tests with no results table have the real observations in words.
+    const seen = written('textarea.g-obs');
+    const reason = written('textarea.g-why');
+    if (!rows.length && !seen && !reason) return [];
+    const title = clean(card.querySelector('h3')?.textContent).replace(/^\d+/, '').trim();
+    return [
+      [
+        title,
+        ...rows,
+        seen ? `${en ? 'Real observations' : 'Бодит ажиглалт'}: ${seen}` : '',
+        reason ? `${en ? 'Why they differ' : 'Зөрүүний шалтгаан'}: ${reason}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    ];
+  });
+  return parts.length ? [en ? 'Simulation and real experiment compared:' : 'Симуляц ба бодит туршилтын харьцуулалт:', ...parts].join('\n\n') : '';
+};
 
 /** Draws one whiteboard page the way the paper does, on white, and returns it as a JPEG. */
 const drawPage = (strokes: Stroke[]) => {
@@ -178,7 +207,7 @@ export const captureExam = (frame: HTMLIFrameElement, paper: ExamPaper, language
     observations: answers.map((a) => `${a.title}\n${a.text || (en ? '(nothing written)' : '(юу ч бичээгүй)')}`).join('\n\n'),
     calculations: '',
     conclusion: `${en ? 'Marks' : 'Оноо'}: ${got} / ${max} (${en ? `${done.length} of ${data.parts.length} parts checked` : `${data.parts.length}-аас ${done.length} хэсгийг шалгасан`})\n${marks}`,
-    evaluations: '',
+    evaluations: comparisonOf(doc, language),
     status: 'draft',
     examPaperId: paper.id,
     examScore: `${got} / ${max}`,

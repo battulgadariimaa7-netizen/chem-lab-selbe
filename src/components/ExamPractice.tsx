@@ -5,6 +5,7 @@ import { LabNotebookEntry, Language, UserRole } from '../types/chemistry';
 import { examPapers, paperGroups, paperLabel, questionPaper } from '../exams/papers';
 import { questionsOn, topics } from '../exams/examTopics';
 import { captureExam } from '../exams/examCapture';
+import { addExamGuide } from '../exams/examGuide';
 import { findPaperPrep } from '../exams/examPrep';
 import { ClipboardList, FileText, Send, ShieldCheck, Star, X } from 'lucide-react';
 import { skillReport, skillsFor } from '../exams/examSkills';
@@ -61,7 +62,9 @@ const paperIn = (html: string, language: Language, staff: boolean, paperId: stri
       .replace('function fbBlock(lines,got,max){return lines.join("")+', `function fbBlock(lines,got,max){return ${marksOnly(language)}+`)
       .replace('</head>', '<style>.teacher-only{display:none!important}</style></head>');
   }
-  return page.replace(/@@([\s\S]*?)\|\|\|([\s\S]*?)@@/g, (_, english: string, mongolian: string) => (language === 'en' ? english : mongolian));
+  page = page.replace(/@@([\s\S]*?)\|\|\|([\s\S]*?)@@/g, (_, english: string, mongolian: string) => (language === 'en' ? english : mongolian));
+  // The next step of each simulation is shown, and each experiment is also done for real and compared.
+  return addExamGuide(page, language, paperId);
 };
 
 /** Cambridge papers only: the practice tasks are not counted as papers. */
@@ -115,9 +118,16 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
   const wholeQp = questionPaper(paper.id);
   const [qpPage, setQpPage] = useState<number | null>(null);
   const [submitEntry, setSubmitEntry] = useState<LabNotebookEntry | null>(null);
+  const [submitSkills, setSubmitSkills] = useState('');
+  const [submitCompared, setSubmitCompared] = useState(0);
   const sendToTeacher = () => {
     const entry = frame.current && captureExam(frame.current, paper, language);
-    if (entry) setSubmitEntry({ ...entry, evaluations: skillReport(skillList, progress.ratings, language) });
+    if (!entry) return;
+    const skills = skillReport(skillList, progress.ratings, language);
+    setSubmitSkills(skills);
+    setSubmitCompared(entry.evaluations.split('\n').filter((line) => line.startsWith('- ')).length);
+    // The comparison of the simulation with the real experiment comes first, then the student's rating of the skills.
+    setSubmitEntry({ ...entry, evaluations: [entry.evaluations, skills].filter(Boolean).join('\n\n') });
   };
   // A student who has not rated every skill does that first.
   const handleSubmit = () => {
@@ -389,7 +399,11 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({ language, role }) =>
             [en ? 'Paper' : 'Шалгалт', label],
             [en ? 'Marks' : 'Оноо', submitEntry.conclusion.split('\n')[0].replace(/^[^:]*:\s*/, '')],
             [en ? 'Whiteboard pages' : 'Самбарын хуудас', String(submitEntry.whiteboardImages?.length ?? 0)],
-            [en ? 'Skills rated' : 'Чадварын үнэлгээ', submitEntry.evaluations ? submitEntry.evaluations.split('\n').pop() ?? '' : en ? 'not rated' : 'үнэлээгүй'],
+            [
+              en ? 'Real experiment compared' : 'Бодит туршилтын харьцуулалт',
+              submitCompared ? (en ? `${submitCompared} readings` : `${submitCompared} заалт`) : en ? 'not done' : 'хийгээгүй',
+            ],
+            [en ? 'Skills rated' : 'Чадварын үнэлгээ', submitSkills ? submitSkills.split('\n').pop() ?? '' : en ? 'not rated' : 'үнэлээгүй'],
           ]}
           language={language}
           onClose={() => setSubmitEntry(null)}

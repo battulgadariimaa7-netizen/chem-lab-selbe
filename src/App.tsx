@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Language, UserRole, NavigationTab, PracticalExperiment, PrepJob } from './types/chemistry';
+import { Language, UserRole, NavigationTab, PracticalExperiment, PrepJob, LessonLabReport, NotebookLesson } from './types/chemistry';
 import { teacherNotices } from './data/solutionRecipes';
 import { useStoredState } from './hooks/useStoredState';
 import { getTranslation } from './data/translations';
@@ -108,7 +108,7 @@ export default function App() {
   const [emergencyProtocolId, setEmergencyProtocolId] = useState<string | undefined>(undefined);
 
   // Experiment to preload into notebook
-  const [preloadedExperiment, setPreloadedExperiment] = useState<PracticalExperiment | null>(null);
+  const [preloadedExperiment, setPreloadedExperiment] = useState<NotebookLesson | null>(null);
 
   const t = getTranslation(language);
 
@@ -128,13 +128,13 @@ export default function App() {
     setEmergencyModalOpen(true);
   };
 
-  const handleSendToNotebook = (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }) => {
+  const handleSendToNotebook = (experiment: PracticalExperiment, skillRating?: { en: string; mn: string }, lab?: LessonLabReport) => {
     // The student's rating of the lesson's skills goes under the evaluation, for the teacher to see with the report.
-    setPreloadedExperiment(
-      skillRating
-        ? { ...experiment, evaluationEn: [...experiment.evaluationEn, '', skillRating.en], evaluationMn: [...experiment.evaluationMn, '', skillRating.mn] }
-        : experiment,
-    );
+    // The simulation, the real readings and their comparison go into the measurements, observations and evaluation.
+    const rated = skillRating
+      ? { ...experiment, evaluationEn: [...experiment.evaluationEn, '', skillRating.en], evaluationMn: [...experiment.evaluationMn, '', skillRating.mn] }
+      : experiment;
+    setPreloadedExperiment(lab ? { ...rated, lab } : rated);
     setCurrentTab('notebook');
   };
 
